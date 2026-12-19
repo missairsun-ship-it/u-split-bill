@@ -1,0 +1,365 @@
+{
+  "total": 37,
+  "passed": 37,
+  "failed": 0,
+  "results": [
+    {
+      "name": "首頁載入與旅程清單",
+      "pass": true,
+      "detail": {
+        "trips": 3,
+        "cards": 3
+      }
+    },
+    {
+      "name": "建立旅程對話框",
+      "pass": true,
+      "detail": "open"
+    },
+    {
+      "name": "建立旅程並進入總覽",
+      "pass": true,
+      "detail": {
+        "id": "t_mxtu8x1qeld9",
+        "hash": "#/trip/t_mxtu8x1qeld9"
+      }
+    },
+    {
+      "name": "以邀請碼加入旅程",
+      "pass": true,
+      "detail": {
+        "memberId": "m_mxtu8xfmuj3e",
+        "code": "TRIP-26ZP",
+        "members": 2
+      }
+    },
+    {
+      "name": "記帳搜尋",
+      "pass": true,
+      "detail": {
+        "allRows": 10,
+        "matched": 1
+      }
+    },
+    {
+      "name": "記帳日期篩選",
+      "pass": true,
+      "detail": {
+        "rows": 2
+      }
+    },
+    {
+      "name": "分攤方式位於基本資料與消費明細之間",
+      "pass": true,
+      "detail": [
+        "1基本資料",
+        "2分攤方式",
+        "3消費明細",
+        "4付款資訊",
+        "5折扣與回饋",
+        "6金額確認"
+      ]
+    },
+    {
+      "name": "折扣與回饋折疊區塊可展開與收合",
+      "pass": true,
+      "detail": {
+        "foldBefore": false,
+        "foldOpened": true,
+        "foldClosed": false
+      }
+    },
+    {
+      "name": "新增支出（總額／折扣／回饋）",
+      "pass": true,
+      "detail": {
+        "id": "e_mxtu8yk6yn2z",
+        "preview": "品項小計¥5,000 整筆折扣−¥200 最終總額¥4,800 付款合計（台幣）NT$1,075 分攤預覽（日圓） 阿宏 ¥1,200 小美 ¥1,200 阿哲",
+        "anchor": {
+          "id": "p_mxtu8y4mcqr7",
+          "memberId": "m1",
+          "method": "cash",
+          "jpyAmount": 5000,
+          "rate": 0.215,
+          "actualTwd": ""
+        }
+      }
+    },
+    {
+      "name": "新增支出記錄最後修改者並顯示暱稱",
+      "pass": true,
+      "detail": {
+        "updatedByMemberId": "m1",
+        "updater": "阿宏"
+      }
+    },
+    {
+      "name": "編輯支出並改為個人費用",
+      "pass": true,
+      "detail": {
+        "id": "e_mxtu8yk6yn2z",
+        "splitMode": "personal",
+        "updatedBy": "阿宏"
+      }
+    },
+    {
+      "name": "編輯支出更新最後修改者與修改時間",
+      "pass": true,
+      "detail": {
+        "updatedByMemberId": "m1",
+        "before": "2026-12-19T03:09:12.822Z",
+        "after": "2026-12-19T03:09:13.402Z"
+      }
+    },
+    {
+      "name": "旅程總覽最近支出顯示最後修改者",
+      "pass": true,
+      "detail": "阿宏"
+    },
+    {
+      "name": "重新整理後最後修改者資料仍保留",
+      "pass": true,
+      "detail": {
+        "updatedByMemberId": "m1",
+        "updatedAt": "2026-12-19T03:09:13.402Z"
+      }
+    },
+    {
+      "name": "取消支出入口",
+      "pass": true,
+      "detail": {
+        "hash": "#/trip/t1/expense/e_mxtu8yk6yn2z",
+        "createdId": "e_mxtu8yk6yn2z"
+      }
+    },
+    {
+      "name": "取消支出（軟取消保留紀錄）",
+      "pass": true,
+      "detail": {
+        "status": "cancelled",
+        "stillListed": true
+      }
+    },
+    {
+      "name": "恢復已取消支出",
+      "pass": true,
+      "detail": {
+        "status": "active",
+        "updatedByMemberId": "m1"
+      }
+    },
+    {
+      "name": "退出後重新加入需核准",
+      "pass": true,
+      "detail": {
+        "blockedMessage": "此暱稱曾退出這趟旅程，重新加入需由管理者核准",
+        "status": "active"
+      }
+    },
+    {
+      "name": "四種分攤模式切換",
+      "pass": true,
+      "detail": {
+        "splitButtons": [
+          "personal",
+          "average",
+          "custom",
+          "item"
+        ],
+        "customInputs": 4,
+        "allocInputs": 4,
+        "activeCount": 4
+      }
+    },
+    {
+      "name": "不同旅程資料隔離",
+      "pass": true,
+      "detail": {
+        "rows": 1,
+        "hash": "#/trip/t2/ledger"
+      }
+    },
+    {
+      "name": "行程頁時間軸與景點間交通",
+      "pass": true,
+      "detail": {
+        "spots": 4,
+        "transports": 3,
+        "day": "2026-11-28"
+      }
+    },
+    {
+      "name": "左右滑動切換日期且上下內容同步",
+      "pass": true,
+      "detail": {
+        "beforeSwipeDay": "2026-11-28",
+        "day": "2026-11-29",
+        "shown": [
+          "伏見稻荷大社",
+          "錦市場",
+          "鴨川河畔散步"
+        ]
+      }
+    },
+    {
+      "name": "新增景點視窗已移除交通方式與交通時間",
+      "pass": true,
+      "detail": {
+        "hasName": true,
+        "hasTransport": false,
+        "hasTravel": false
+      }
+    },
+    {
+      "name": "新增景點後保存",
+      "pass": true,
+      "detail": {
+        "spots": 5,
+        "id": "s_mxtu92neuj4g"
+      }
+    },
+    {
+      "name": "拖曳景點可調整順序並保存",
+      "pass": true,
+      "detail": {
+        "order": [
+          "京都車站",
+          "關西國際機場",
+          "町家民宿 check-in",
+          "拉麵小路",
+          "測試景點"
+        ]
+      }
+    },
+    {
+      "name": "手機長按拖曳景點可調整順序",
+      "pass": true,
+      "detail": {
+        "order": [
+          "測試景點",
+          "京都車站",
+          "關西國際機場",
+          "町家民宿 check-in",
+          "拉麵小路"
+        ]
+      }
+    },
+    {
+      "name": "景點之間可獨立新增交通",
+      "pass": true,
+      "detail": {
+        "legFrom": "s_mxtu92neuj4g",
+        "legTo": "s2",
+        "transport": "走路",
+        "travelMin": 10
+      }
+    },
+    {
+      "name": "可獨立編輯景點間交通方式與時間",
+      "pass": true,
+      "detail": {
+        "transport": "船",
+        "travelMin": 42
+      }
+    },
+    {
+      "name": "刪除交通資料不影響景點本身",
+      "pass": true,
+      "detail": {
+        "removed": true,
+        "spot": "測試景點"
+      }
+    },
+    {
+      "name": "重新整理後景點、排序與交通資料仍存在",
+      "pass": true,
+      "detail": {
+        "spots": 5,
+        "transport": "捷運",
+        "travelMin": 33
+      }
+    },
+    {
+      "name": "重新整理後停留在原日期並看見新增景點",
+      "pass": true,
+      "detail": {
+        "day": "2026-12-02",
+        "titles": [
+          "京都車站最後採買",
+          "關西國際機場",
+          "跨日保存景點"
+        ]
+      }
+    },
+    {
+      "name": "外觀設定保存與重載",
+      "pass": true,
+      "detail": {
+        "mode": "dark",
+        "palette": "purple",
+        "font": "large"
+      }
+    },
+    {
+      "name": "恢復預設外觀",
+      "pass": true,
+      "detail": {
+        "mode": "light",
+        "palette": "green"
+      }
+    },
+    {
+      "name": "底部五項導覽切換",
+      "pass": true,
+      "detail": [
+        {
+          "label": "行程",
+          "hash": "#/trip/t1/schedule",
+          "active": "行程"
+        },
+        {
+          "label": "記帳",
+          "hash": "#/trip/t1/ledger",
+          "active": "記帳"
+        },
+        {
+          "label": "旅伴",
+          "hash": "#/trip/t1/companions",
+          "active": "旅伴"
+        },
+        {
+          "label": "結算",
+          "hash": "#/trip/t1/settle",
+          "active": "結算"
+        },
+        {
+          "label": "總覽",
+          "hash": "#/trip/t1",
+          "active": "總覽"
+        }
+      ]
+    },
+    {
+      "name": "舊資料缺少最後修改者欄位仍可正常顯示",
+      "pass": true,
+      "detail": {
+        "updatedByMemberId": "m2",
+        "updatedAt": "2026-11-28T11:30:00.000Z"
+      }
+    },
+    {
+      "name": "成員不存在時使用安全備援顯示",
+      "pass": true,
+      "detail": "已離開旅伴"
+    },
+    {
+      "name": "不同旅程的支出不會混用成員資料",
+      "pass": true,
+      "detail": {
+        "crossTrip": "已離開旅伴",
+        "ownTrip": "阿宏"
+      }
+    }
+  ],
+  "consoleErrors": []
+}
