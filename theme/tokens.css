@@ -213,3 +213,17 @@ html[data-mode="dark"] { --accent-soft: color-mix(in srgb, var(--accent) 26%, va
 @media (prefers-color-scheme: dark) {
   html[data-mode="system"] { --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
 }
+
+/* 深色金融的淺色版：淺色模式時換成淺藍灰，深色模式維持深藍 */
+html[data-style="finance"][data-mode="light"] {
+  --bg: #eef2f9; --surface: #ffffff; --surface-2: #e2eaf6;
+  --ink: #0d1526; --ink-2: #44557a; --ink-3: #7c8cab; --line: #d5e0f0;
+  --shadow: 0 1px 2px rgba(13,21,38,.06), 0 10px 24px rgba(13,21,38,.08);
+}
+@media (prefers-color-scheme: light) {
+  html[data-style="finance"][data-mode="system"] {
+    --bg: #eef2f9; --surface: #ffffff; --surface-2: #e2eaf6;
+    --ink: #0d1526; --ink-2: #44557a; --ink-3: #7c8cab; --line: #d5e0f0;
+    --shadow: 0 1px 2px rgba(13,21,38,.06), 0 10px 24px rgba(13,21,38,.08);
+  }
+}

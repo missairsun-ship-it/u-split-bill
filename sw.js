@@ -1,5 +1,5 @@
 // u起分帳 — Service Worker（僅快取前端靜態資源，不快取 API）
-const CACHE = "uqsz2-shell-v4";
+const CACHE = "uqsz2-shell-v5";
 const ASSETS = [
   "./",
   "./index.html",
