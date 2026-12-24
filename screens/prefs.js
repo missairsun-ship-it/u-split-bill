@@ -8,12 +8,13 @@ import { confirmDialog } from "../widgets/modal.js";
 import { commit, getState } from "../engine/store.js";
 import { navigate } from "../engine/routes.js";
 import {
-  DEFAULT_PREFS, FONT_OPTIONS, MODE_OPTIONS, PALETTE_OPTIONS, STYLE_OPTIONS,
+  DEFAULT_PREFS, FONT_OPTIONS, MODE_OPTIONS, PALETTE_OPTIONS, STYLE_CATEGORIES, STYLE_OPTIONS,
   applyPrefs, loadPrefs, savePrefs
 } from "../engine/prefs.js";
 import { resetDb, seed } from "../gateway/stub.js";
 
 let draftPrefs = loadPrefs();
+let activeCat = STYLE_OPTIONS.find((x) => x.id === draftPrefs.style)?.category ?? STYLE_CATEGORIES[0].id;
 
 function setPref(patch) {
   draftPrefs = { ...draftPrefs, ...patch };
@@ -39,8 +40,13 @@ export const prefs = {
               </div>
               <span class="pill accent">${STYLE_OPTIONS.find((s) => s.id === draftPrefs.style)?.label ?? ""}</span>
             </div>
-            <div class="style-grid">
-              ${STYLE_OPTIONS.map((style) => html`
+            <div class="segmented mt-12" style="width:100%">
+              ${STYLE_CATEGORIES.map((cat) => html`
+                <button class="${activeCat === cat.id ? "on" : ""}" data-act="cat" data-id="${cat.id}" style="flex:1">${cat.label}</button>
+              `)}
+            </div>
+            <div class="style-grid mt-12">
+              ${STYLE_OPTIONS.filter((style) => style.category === activeCat).map((style) => html`
                 <button class="style-opt ${draftPrefs.style === style.id ? "on" : ""}" data-act="style" data-id="${style.id}">
                   <div class="preview" style="background:${style.bg};color:${style.accent}"></div>
                   <div class="lbl">${style.label}</div>
@@ -132,6 +138,7 @@ export const prefs = {
   },
 
   actions: {
+    cat(ctx, el) { activeCat = el.dataset.id; commit({ persist: false }); },
     style(ctx, el) { const st = STYLE_OPTIONS.find((x) => x.id === el.dataset.id); setPref({ style: el.dataset.id, ...(st?.palette ? { palette: st.palette } : {}) }); },
     palette(ctx, el) { setPref({ palette: el.dataset.id }); },
     mode(ctx, el) { setPref({ mode: el.dataset.id }); },

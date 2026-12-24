@@ -9,7 +9,8 @@ html {
 html, body { margin: 0; padding: 0; }
 
 body {
-  background: var(--bg);
+  background: var(--bg-pattern, none), var(--bg);
+  background-size: var(--bg-pattern-size, auto);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: calc(15px * var(--font-scale));
