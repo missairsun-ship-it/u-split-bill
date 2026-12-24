@@ -124,3 +124,72 @@ html[data-style="tech"][data-mode="dark"] {
 
 /* 字體大小 */
 html[data-font="large"] { --font-scale: 1.12; }
+
+/* 新增主題（配色靈感來自公開設計系統，只學配色排版） */
+html[data-style="bright"] {
+  --bg: #f2f9e8; --surface: #ffffff; --surface-2: #e6f3d8;
+  --ink: #163300; --ink-2: #4a5d3a; --ink-3: #7d8f6d; --line: #dcebc9;
+  --accent: #5da423; --accent-ink: #ffffff; --accent-soft: #e9f6d9;
+  --radius: 24px; --radius-sm: 16px;
+  --shadow: 0 1px 2px rgba(22,51,0,.05), 0 12px 28px rgba(22,51,0,.08);
+}
+html[data-style="warm"] {
+  --bg: #fffaf5; --surface: #ffffff; --surface-2: #f7efe7;
+  --ink: #202020; --ink-2: #5f5a55; --ink-3: #9a938b; --line: #eee4da;
+  --accent: #d64541; --accent-ink: #ffffff; --accent-soft: #fdecea;
+  --radius: 14px; --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(60,40,20,.05), 0 8px 22px rgba(60,40,20,.06);
+}
+html[data-style="minimal"] {
+  --bg: #fbfaf8; --surface: #ffffff; --surface-2: #f1efe9;
+  --ink: #37352f; --ink-2: #6b675f; --ink-3: #a39e93; --line: #e9e6de;
+  --accent: #37352f; --accent-ink: #ffffff; --accent-soft: #f1efe9;
+  --radius: 10px; --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(55,53,47,.04), 0 6px 18px rgba(55,53,47,.05);
+}
+html[data-style="finance"] {
+  --bg: #0d1526; --surface: #16213a; --surface-2: #1e2c4a;
+  --ink: #eef3ff; --ink-2: #a9b8d6; --ink-3: #7286ab; --line: #26365a;
+  --accent: #4f8cff; --accent-ink: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  --danger-soft: #3a1d24;
+  --radius: 16px; --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.35);
+}
+html[data-style="finance"] .num,
+html[data-style="finance"] .stat strong,
+html[data-style="finance"] .amount { font-family: var(--font-num); letter-spacing: -.02em; }
+
+/* 新增主題的深色／跟隨系統 */
+html[data-style="bright"][data-mode="dark"] {
+  --bg: #101a08; --surface: #1a2810; --surface-2: #243618;
+  --ink: #eef7e2; --ink-2: #b9cba3; --line: #30481e;
+  --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface));
+}
+html[data-style="warm"][data-mode="dark"] {
+  --bg: #1b1613; --surface: #26201b; --surface-2: #322a23;
+  --ink: #f5ede4; --ink-2: #c2b3a4; --line: #3d332a;
+  --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface));
+}
+html[data-style="minimal"][data-mode="dark"] {
+  --bg: #191919; --surface: #232323; --surface-2: #2c2c2c;
+  --ink: #eceae4; --ink-2: #b3afa4; --line: #363636;
+  --accent: #eceae4; --accent-ink: #191919; --accent-soft: #2c2c2c;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-style="bright"][data-mode="system"] {
+    --bg: #101a08; --surface: #1a2810; --surface-2: #243618;
+    --ink: #eef7e2; --ink-2: #b9cba3; --line: #30481e;
+    --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  }
+  html[data-style="warm"][data-mode="system"] {
+    --bg: #1b1613; --surface: #26201b; --surface-2: #322a23;
+    --ink: #f5ede4; --ink-2: #c2b3a4; --line: #3d332a;
+    --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface));
+  }
+  html[data-style="minimal"][data-mode="system"] {
+    --bg: #191919; --surface: #232323; --surface-2: #2c2c2c;
+    --ink: #eceae4; --ink-2: #b3afa4; --line: #363636;
+    --accent: #eceae4; --accent-ink: #191919; --accent-soft: #2c2c2c;
+  }
+}

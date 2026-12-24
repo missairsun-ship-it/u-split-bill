@@ -42,7 +42,7 @@ export const prefs = {
             <div class="style-grid">
               ${STYLE_OPTIONS.map((style) => html`
                 <button class="style-opt ${draftPrefs.style === style.id ? "on" : ""}" data-act="style" data-id="${style.id}">
-                  <div class="preview" style="color:var(--accent)"></div>
+                  <div class="preview" style="background:${style.bg};color:${style.accent}"></div>
                   <div class="lbl">${style.label}</div>
                   <div class="cap">${style.caption}</div>
                 </button>
@@ -122,7 +122,7 @@ export const prefs = {
           </section>
 
           <div class="mt-16">
-            ${notice("尚未實作：PWA 安裝、離線快取、通知、正式權限與 GAS 串接。")}
+            ${notice("尚未實作：通知、正式權限與 GAS 串接。PWA 可從瀏覽器選單「加入主畫面」安裝。")}
           </div>
 
           <p class="tiny dim mt-16" style="text-align:center">u 起分帳・重製雛形 v0.1・與舊版完全獨立</p>

@@ -10,9 +10,13 @@ export const DEFAULT_PREFS = Object.freeze({
 });
 
 export const STYLE_OPTIONS = [
-  { id: "clean", label: "清爽簡約", caption: "白底・細線" },
-  { id: "life", label: "日系生活", caption: "暖米・圓潤" },
-  { id: "tech", label: "科技深色", caption: "冷灰・緊湊" }
+  { id: "clean", label: "清爽簡約", caption: "白底・細線", bg: "#ffffff", accent: "#2f6b4f" },
+  { id: "life", label: "日系生活", caption: "暖米・圓潤", bg: "#faf6ee", accent: "#c96a12" },
+  { id: "tech", label: "科技深色", caption: "冷灰・緊湊", bg: "#eef1f6", accent: "#2563eb" },
+  { id: "bright", label: "亮綠友善", caption: "亮綠・大圓角", bg: "#f2f9e8", accent: "#5da423" },
+  { id: "warm", label: "暖白專注", caption: "暖白・紅色", bg: "#fffaf5", accent: "#d64541" },
+  { id: "minimal", label: "溫暖極簡", caption: "米白・留白", bg: "#fbfaf8", accent: "#37352f" },
+  { id: "finance", label: "深色金融", caption: "深藍・俐落", bg: "#0d1526", accent: "#4f8cff" }
 ];
 
 export const PALETTE_OPTIONS = [
