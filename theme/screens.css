@@ -468,6 +468,8 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
   border: 1px solid var(--line);
   position: relative;
   overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
 }
 .style-opt .preview::before {
   content: "";

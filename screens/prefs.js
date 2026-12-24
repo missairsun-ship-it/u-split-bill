@@ -48,7 +48,7 @@ export const prefs = {
             <div class="style-grid mt-12">
               ${STYLE_OPTIONS.filter((style) => style.category === activeCat).map((style) => html`
                 <button class="style-opt ${draftPrefs.style === style.id ? "on" : ""}" data-act="style" data-id="${style.id}">
-                  <div class="preview" style="background:${style.bg};color:${style.accent}"></div>
+                  <div class="preview" style="background:${style.bg};color:${style.accent}">${style.icon ?? ""}</div>
                   <div class="lbl">${style.label}</div>
                   <div class="cap">${style.caption}</div>
                 </button>

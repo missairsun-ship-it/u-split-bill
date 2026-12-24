@@ -23,12 +23,12 @@ export const STYLE_OPTIONS = [
   { category: "default", id: "warm", label: "暖白專注", caption: "暖白・紅色", bg: "#fffaf5", accent: "#d64541" , palette: "red" },
   { category: "default", id: "minimal", label: "溫暖極簡", caption: "手帳・紙感", bg: "#f3ead8", accent: "#8a6d3b" , palette: "ink" },
 ,
-  { category: "animal", id: "cat", label: "貓貓", caption: "粉色・肉球", bg: "#fff0f4", accent: "#e56b8c", palette: "cat" },
-  { category: "animal", id: "dog", label: "狗狗", caption: "奶茶・骨頭", bg: "#f7efe4", accent: "#a9744f", palette: "dog" },
-  { category: "animal", id: "rabbit", label: "兔兔", caption: "薰衣草・蘿蔔", bg: "#f3eefc", accent: "#9b7ed9", palette: "rabbit" },
-  { category: "scene", id: "sea", label: "海邊", caption: "海水・浪花", bg: "#e6f6f6", accent: "#0e9594", palette: "sea" },
-  { category: "scene", id: "sky", label: "天空", caption: "晴空・白雲", bg: "#eaf4fd", accent: "#3a9ad9", palette: "azure" },
-  { category: "scene", id: "mountain", label: "山色", caption: "山林・松綠", bg: "#edf4ec", accent: "#4a7c59", palette: "pine" }
+  { category: "animal", id: "cat", icon: "🐾", label: "貓貓", caption: "粉色・肉球", bg: "#fff0f4", accent: "#e56b8c", palette: "cat" },
+  { category: "animal", id: "dog", icon: "🦴", label: "狗狗", caption: "奶茶・骨頭", bg: "#f7efe4", accent: "#a9744f", palette: "dog" },
+  { category: "animal", id: "rabbit", icon: "🥕", label: "兔兔", caption: "薰衣草・蘿蔔", bg: "#f3eefc", accent: "#9b7ed9", palette: "rabbit" },
+  { category: "scene", id: "sea", icon: "🌊", label: "海邊", caption: "海水・浪花", bg: "#e6f6f6", accent: "#0e9594", palette: "sea" },
+  { category: "scene", id: "sky", icon: "☁️", label: "天空", caption: "晴空・白雲", bg: "#eaf4fd", accent: "#3a9ad9", palette: "azure" },
+  { category: "scene", id: "mountain", icon: "⛰️", label: "山色", caption: "山林・松綠", bg: "#edf4ec", accent: "#4a7c59", palette: "pine" }
 ];
 
 export const PALETTE_OPTIONS = [
@@ -39,10 +39,10 @@ export const PALETTE_OPTIONS = [
   { id: "lime", label: "亮綠＋萊姆綠", color: "#5da423" },
   { id: "red", label: "暖白＋紅色", color: "#d64541" },
   { id: "ink", label: "紙色＋棕金", color: "#8a6d3b" },
-  { id: "cat", label: "粉白＋貓粉", color: "#e56b8c" },
-  { id: "dog", label: "奶茶＋可可", color: "#a9744f" },
-  { id: "rabbit", label: "薰衣草＋紫", color: "#9b7ed9" },
-  { id: "sea", label: "海水＋青綠", color: "#0e9594" },
+  { id: "cat", icon: "🐾", label: "粉白＋貓粉", color: "#e56b8c" },
+  { id: "dog", icon: "🦴", label: "奶茶＋可可", color: "#a9744f" },
+  { id: "rabbit", icon: "🥕", label: "薰衣草＋紫", color: "#9b7ed9" },
+  { id: "sea", icon: "🌊", label: "海水＋青綠", color: "#0e9594" },
   { id: "azure", label: "晴空＋天藍", color: "#3a9ad9" },
   { id: "pine", label: "山林＋松綠", color: "#4a7c59" }
 ];

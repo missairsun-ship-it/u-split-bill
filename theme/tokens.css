@@ -209,7 +209,7 @@ html[data-style="cat"] {
   --ink: #40222c; --ink-2: #7a4a5a; --ink-3: #b98a99; --line: #f3cfdd;
   --accent: #e56b8c; --accent-ink: #ffffff; --accent-soft: #fde7ef;
   --radius: 22px; --radius-sm: 14px;
-  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%F0%9F%90%BE%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 96px 96px;
+  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%F0%9F%90%BE%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 120px 120px;
 }
 html[data-style="cat"][data-mode="dark"] {
   --bg: #241419; --surface: #33202a; --surface-2: #422b36;
@@ -226,7 +226,7 @@ html[data-style="dog"] {
   --ink: #3d2c1e; --ink-2: #75604c; --ink-3: #a68d73; --line: #e8d7bf;
   --accent: #a9744f; --accent-ink: #ffffff; --accent-soft: #f3e7d7;
   --radius: 20px; --radius-sm: 13px;
-  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%F0%9F%A6%B4%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%F0%9F%A6%B4%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 96px 96px;
+  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%F0%9F%A6%B4%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%F0%9F%A6%B4%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 120px 120px;
 }
 html[data-style="dog"][data-mode="dark"] {
   --bg: #221a12; --surface: #2f2519; --surface-2: #3d3020;
@@ -243,7 +243,7 @@ html[data-style="rabbit"] {
   --ink: #33294d; --ink-2: #655a85; --ink-3: #978bb5; --line: #ddd0f2;
   --accent: #9b7ed9; --accent-ink: #ffffff; --accent-soft: #eee7fb;
   --radius: 22px; --radius-sm: 14px;
-  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%F0%9F%A5%95%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%F0%9F%A5%95%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 96px 96px;
+  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%F0%9F%A5%95%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%F0%9F%A5%95%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 120px 120px;
 }
 html[data-style="rabbit"][data-mode="dark"] {
   --bg: #1d1830; --surface: #282040; --surface-2: #352b52;
@@ -260,7 +260,7 @@ html[data-style="sea"] {
   --ink: #123c3c; --ink-2: #3f6b6b; --ink-3: #7ba3a3; --line: #c4e6e6;
   --accent: #0e9594; --accent-ink: #ffffff; --accent-soft: #dcf2f2;
   --radius: 20px; --radius-sm: 13px;
-  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%F0%9F%8C%8A%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 96px 96px;
+  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%F0%9F%8C%8A%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 120px 120px;
 }
 html[data-style="sea"][data-mode="dark"] {
   --bg: #0c2424; --surface: #143232; --surface-2: #1c4242;
@@ -277,7 +277,7 @@ html[data-style="sky"] {
   --ink: #16324a; --ink-2: #476a86; --ink-3: #84a5bd; --line: #c9e2f5;
   --accent: #3a9ad9; --accent-ink: #ffffff; --accent-soft: #e2f0fc;
   --radius: 20px; --radius-sm: 13px;
-  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%E2%98%81%EF%B8%8F%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 96px 96px;
+  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%E2%98%81%EF%B8%8F%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%E2%98%81%EF%B8%8F%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 120px 120px;
 }
 html[data-style="sky"][data-mode="dark"] {
   --bg: #101f2e; --surface: #182c40; --surface-2: #223c55;
@@ -294,7 +294,7 @@ html[data-style="mountain"] {
   --ink: #1e3626; --ink-2: #4c6b55; --ink-3: #84a18c; --line: #cfe0d2;
   --accent: #4a7c59; --accent-ink: #ffffff; --accent-soft: #e3f0e4;
   --radius: 16px; --radius-sm: 11px;
-  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%E2%9B%B0%EF%B8%8F%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%E2%9B%B0%EF%B8%8F%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 96px 96px;
+  --bg-pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%2796%27%3E%3Ctext%20x%3D%278%27%20y%3D%2742%27%20font-size%3D%2730%27%20opacity%3D%270.14%27%3E%E2%9B%B0%EF%B8%8F%3C/text%3E%3Ctext%20x%3D%2756%27%20y%3D%2788%27%20font-size%3D%2724%27%20opacity%3D%270.10%27%3E%E2%9B%B0%EF%B8%8F%3C/text%3E%3C/svg%3E"); --bg-pattern-size: 120px 120px;
 }
 html[data-style="mountain"][data-mode="dark"] {
   --bg: #14231a; --surface: #1d3024; --surface-2: #28402f;
