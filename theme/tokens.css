@@ -193,3 +193,17 @@ html[data-style="minimal"][data-mode="dark"] {
     --accent: #eceae4; --accent-ink: #191919; --accent-soft: #2c2c2c;
   }
 }
+
+/* 主題色（放在最後，選了就生效，含新增主題的配色） */
+html[data-palette="green"] { --accent: #2f6b4f; --accent-soft: #e2efe8; }
+html[data-palette="blue"]  { --accent: #2563eb; --accent-soft: #e4ecfd; }
+html[data-palette="orange"]{ --accent: #c96a12; --accent-soft: #fbeadc; }
+html[data-palette="purple"]{ --accent: #6d4bc4; --accent-soft: #ece6fa; }
+html[data-palette="lime"]  { --accent: #5da423; --accent-soft: #e9f6d9; }
+html[data-palette="red"]   { --accent: #d64541; --accent-soft: #fdecea; }
+html[data-palette="ink"]   { --accent: #37352f; --accent-soft: #f1efe9; }
+html[data-palette="sky"]   { --accent: #4f8cff; --accent-soft: #e2ecff; }
+html[data-style="minimal"][data-mode="dark"] { --accent: #eceae4; --accent-ink: #191919; --accent-soft: #2c2c2c; }
+@media (prefers-color-scheme: dark) {
+  html[data-style="minimal"][data-mode="system"] { --accent: #eceae4; --accent-ink: #191919; --accent-soft: #2c2c2c; }
+}

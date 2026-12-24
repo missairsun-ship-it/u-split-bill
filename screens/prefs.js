@@ -132,7 +132,7 @@ export const prefs = {
   },
 
   actions: {
-    style(ctx, el) { setPref({ style: el.dataset.id }); },
+    style(ctx, el) { const st = STYLE_OPTIONS.find((x) => x.id === el.dataset.id); setPref({ style: el.dataset.id, ...(st?.palette ? { palette: st.palette } : {}) }); },
     palette(ctx, el) { setPref({ palette: el.dataset.id }); },
     mode(ctx, el) { setPref({ mode: el.dataset.id }); },
     font(ctx, el) { setPref({ font: el.dataset.id }); },

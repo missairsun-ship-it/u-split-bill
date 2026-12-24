@@ -10,20 +10,24 @@ export const DEFAULT_PREFS = Object.freeze({
 });
 
 export const STYLE_OPTIONS = [
-  { id: "clean", label: "清爽簡約", caption: "白底・細線", bg: "#ffffff", accent: "#2f6b4f" },
-  { id: "life", label: "日系生活", caption: "暖米・圓潤", bg: "#faf6ee", accent: "#c96a12" },
-  { id: "tech", label: "科技深色", caption: "冷灰・緊湊", bg: "#eef1f6", accent: "#2563eb" },
-  { id: "bright", label: "亮綠友善", caption: "亮綠・大圓角", bg: "#f2f9e8", accent: "#5da423" },
-  { id: "warm", label: "暖白專注", caption: "暖白・紅色", bg: "#fffaf5", accent: "#d64541" },
-  { id: "minimal", label: "溫暖極簡", caption: "米白・留白", bg: "#fbfaf8", accent: "#37352f" },
-  { id: "finance", label: "深色金融", caption: "深藍・俐落", bg: "#0d1526", accent: "#4f8cff" }
+  { id: "clean", label: "清爽簡約", caption: "白底・細線", bg: "#ffffff", accent: "#2f6b4f" , palette: "green" },
+  { id: "life", label: "日系生活", caption: "暖米・圓潤", bg: "#faf6ee", accent: "#c96a12" , palette: "orange" },
+  { id: "tech", label: "科技深色", caption: "冷灰・緊湊", bg: "#eef1f6", accent: "#2563eb" , palette: "blue" },
+  { id: "bright", label: "亮綠友善", caption: "亮綠・大圓角", bg: "#f2f9e8", accent: "#5da423" , palette: "lime" },
+  { id: "warm", label: "暖白專注", caption: "暖白・紅色", bg: "#fffaf5", accent: "#d64541" , palette: "red" },
+  { id: "minimal", label: "溫暖極簡", caption: "米白・留白", bg: "#fbfaf8", accent: "#37352f" , palette: "ink" },
+  { id: "finance", label: "深色金融", caption: "深藍・俐落", bg: "#0d1526", accent: "#4f8cff" , palette: "sky" }
 ];
 
 export const PALETTE_OPTIONS = [
   { id: "green", label: "奶油白＋深綠", color: "#2f6b4f" },
   { id: "blue", label: "白色＋藍色", color: "#2563eb" },
   { id: "orange", label: "米白＋橘色", color: "#c96a12" },
-  { id: "purple", label: "黑灰＋紫色", color: "#6d4bc4" }
+  { id: "purple", label: "黑灰＋紫色", color: "#6d4bc4" },
+  { id: "lime", label: "亮綠＋萊姆綠", color: "#5da423" },
+  { id: "red", label: "暖白＋紅色", color: "#d64541" },
+  { id: "ink", label: "米白＋墨色", color: "#37352f" },
+  { id: "sky", label: "深藍＋天藍", color: "#4f8cff" }
 ];
 
 export const MODE_OPTIONS = [
