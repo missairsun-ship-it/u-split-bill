@@ -207,3 +207,9 @@ html[data-style="minimal"][data-mode="dark"] { --accent: #eceae4; --accent-ink: 
 @media (prefers-color-scheme: dark) {
   html[data-style="minimal"][data-mode="system"] { --accent: #eceae4; --accent-ink: #191919; --accent-soft: #2c2c2c; }
 }
+
+/* 深色模式：主題色的淡色底改用混色，避免太亮 */
+html[data-mode="dark"] { --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
+@media (prefers-color-scheme: dark) {
+  html[data-mode="system"] { --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
+}
