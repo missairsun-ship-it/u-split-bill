@@ -119,6 +119,12 @@ start();
 // PWA：註冊 Service Worker（失敗不影響 App 啟動）
 if ("serviceWorker" in navigator && ["http:", "https:"].includes(location.protocol)) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").then((reg) => reg.update()).catch(() => {});
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
   });
 }
