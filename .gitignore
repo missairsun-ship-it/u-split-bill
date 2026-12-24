@@ -1,0 +1,7 @@
+# 暫存與測試結果（不刪除既有檔案，只避免之後誤推新產生的）
+node_modules/
+.env
+*.log
+tests/e2e-result.json
+tests/layout-report.json
+icons-src/
