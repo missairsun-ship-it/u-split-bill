@@ -141,11 +141,12 @@ html[data-style="warm"] {
   --shadow: 0 1px 2px rgba(60,40,20,.05), 0 8px 22px rgba(60,40,20,.06);
 }
 html[data-style="minimal"] {
-  --bg: #fbfaf8; --surface: #ffffff; --surface-2: #f1efe9;
-  --ink: #37352f; --ink-2: #6b675f; --ink-3: #a39e93; --line: #e9e6de;
-  --accent: #37352f; --accent-ink: #ffffff; --accent-soft: #f1efe9;
-  --radius: 10px; --radius-sm: 8px;
-  --shadow: 0 1px 2px rgba(55,53,47,.04), 0 6px 18px rgba(55,53,47,.05);
+  --bg: #f3ead8; --surface: #fffdf6; --surface-2: #efe3cb;
+  --ink: #3d3428; --ink-2: #6f6250; --ink-3: #a2937a; --line: #dcc9a3;
+  --accent: #8a6d3b; --accent-ink: #ffffff; --accent-soft: #f0e4c8;
+  --radius: 6px; --radius-sm: 4px;
+  --shadow: none; --shadow-lift: 0 2px 8px rgba(90,70,40,.12);
+  --font-body: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
 }
 
 /* 新增主題的深色／跟隨系統 */
@@ -189,7 +190,7 @@ html[data-palette="orange"]{ --accent: #c96a12; --accent-soft: #fbeadc; }
 html[data-palette="purple"]{ --accent: #6d4bc4; --accent-soft: #ece6fa; }
 html[data-palette="lime"]  { --accent: #5da423; --accent-soft: #e9f6d9; }
 html[data-palette="red"]   { --accent: #d64541; --accent-soft: #fdecea; }
-html[data-palette="ink"]   { --accent: #37352f; --accent-soft: #f1efe9; }
+html[data-palette="ink"]   { --accent: #8a6d3b; --accent-soft: #f0e4c8; }
 html[data-style="minimal"][data-mode="dark"] { --accent: #eceae4; --accent-ink: #191919; --accent-soft: #2c2c2c; }
 @media (prefers-color-scheme: dark) {
   html[data-style="minimal"][data-mode="system"] { --accent: #eceae4; --accent-ink: #191919; --accent-soft: #2c2c2c; }

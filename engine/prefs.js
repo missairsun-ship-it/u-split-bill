@@ -15,7 +15,7 @@ export const STYLE_OPTIONS = [
   { id: "tech", label: "科技深色", caption: "冷灰・緊湊", bg: "#eef1f6", accent: "#2563eb" , palette: "blue" },
   { id: "bright", label: "亮綠友善", caption: "亮綠・大圓角", bg: "#f2f9e8", accent: "#5da423" , palette: "lime" },
   { id: "warm", label: "暖白專注", caption: "暖白・紅色", bg: "#fffaf5", accent: "#d64541" , palette: "red" },
-  { id: "minimal", label: "溫暖極簡", caption: "米白・留白", bg: "#fbfaf8", accent: "#37352f" , palette: "ink" },
+  { id: "minimal", label: "溫暖極簡", caption: "手帳・紙感", bg: "#f3ead8", accent: "#8a6d3b" , palette: "ink" },
 ];
 
 export const PALETTE_OPTIONS = [
@@ -25,7 +25,7 @@ export const PALETTE_OPTIONS = [
   { id: "purple", label: "黑灰＋紫色", color: "#6d4bc4" },
   { id: "lime", label: "亮綠＋萊姆綠", color: "#5da423" },
   { id: "red", label: "暖白＋紅色", color: "#d64541" },
-  { id: "ink", label: "米白＋墨色", color: "#37352f" }
+  { id: "ink", label: "紙色＋棕金", color: "#8a6d3b" }
 ];
 
 export const MODE_OPTIONS = [
