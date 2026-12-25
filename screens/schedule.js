@@ -380,7 +380,6 @@ function bindSwipe(ctx) {
     }
     swipeState.dx = dx;
     panel.style.transform = `translateX(${dx}px)`;
-    panel.style.opacity = String(Math.max(0.88, 1 - Math.abs(dx) / 900));
   });
 
   function endSwipe(event, cancelled) {
@@ -391,21 +390,16 @@ function bindSwipe(ctx) {
     const elapsed = Date.now() - start.startedAt;
     const shouldShift = !cancelled && start.horizontal && !dragState?.active
       && Date.now() - lastDragEnd >= 350 && elapsed <= 1200 && Math.abs(dx) >= 56;
-    panel.style.transition = "transform .16s ease, opacity .16s ease";
     if (shouldShift) {
-      panel.style.transform = `translateX(${dx < 0 ? -90 : 90}px)`;
-      panel.style.opacity = "0.85";
-      setTimeout(() => {
-        enterFrom = dx < 0 ? 90 : -90;
-        if (!shiftDay(ctx, dx < 0 ? 1 : -1)) {
-          enterFrom = 0;
-          panel.style.transform = "";
-          panel.style.opacity = "";
-        }
-      }, 150);
+      enterFrom = dx;
+      if (!shiftDay(ctx, dx < 0 ? 1 : -1)) {
+        enterFrom = 0;
+        panel.style.transition = "transform .2s ease";
+        panel.style.transform = "";
+      }
     } else {
+      panel.style.transition = "transform .2s ease";
       panel.style.transform = "";
-      panel.style.opacity = "";
     }
   }
 
@@ -548,11 +542,9 @@ export const schedule = {
       if (panel) {
         panel.style.transition = "none";
         panel.style.transform = `translateX(${enterFrom}px)`;
-        panel.style.opacity = "0.85";
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          panel.style.transition = "transform .2s ease, opacity .2s ease";
+          panel.style.transition = "transform .25s ease";
           panel.style.transform = "";
-          panel.style.opacity = "";
         }));
       }
       enterFrom = 0;
