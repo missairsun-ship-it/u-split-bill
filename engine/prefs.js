@@ -25,9 +25,9 @@ export const STYLE_OPTIONS = [
   { category: "animal", id: "cat", icon: "🐾", label: "貓貓", caption: "卡通貓貓", bg: "#fff0f4", accent: "#e56b8c", palette: "cat" },
   { category: "animal", id: "dog", icon: "🦴", label: "狗狗", caption: "卡通狗狗", bg: "#f7efe4", accent: "#a9744f", palette: "dog" },
   { category: "animal", id: "rabbit", icon: "🥕", label: "兔兔", caption: "卡通兔兔", bg: "#f3eefc", accent: "#9b7ed9", palette: "rabbit" },
-  { category: "scene", id: "sea", icon: "🌊", label: "海邊", caption: "海水・浪花", bg: "#e6f6f6", accent: "#0e9594", palette: "sea" },
-  { category: "scene", id: "sky", icon: "☁️", label: "天空", caption: "晴空・白雲", bg: "#eaf4fd", accent: "#3a9ad9", palette: "azure" },
-  { category: "scene", id: "mountain", icon: "⛰️", label: "山色", caption: "山林・松綠", bg: "#edf4ec", accent: "#4a7c59", palette: "pine" }
+  { category: "scene", id: "sea", icon: "🌊", label: "海邊", caption: "野柳海邊", bg: "#e6f6f6", accent: "#0e9594", palette: "sea" },
+  { category: "scene", id: "sky", icon: "☁️", label: "天空", caption: "台東天空", bg: "#eaf4fd", accent: "#3a9ad9", palette: "azure" },
+  { category: "scene", id: "mountain", icon: "⛰️", label: "山色", caption: "玉山山色", bg: "#edf4ec", accent: "#4a7c59", palette: "pine" }
 ];
 
 export const PALETTE_OPTIONS = [
