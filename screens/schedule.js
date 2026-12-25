@@ -54,7 +54,8 @@ function shiftDay(ctx, delta) {
   const days = tripDays(trip);
   const current = days.includes(state.ui.schedule.date) ? state.ui.schedule.date : days[0];
   const next = days[days.indexOf(current) + delta];
-  if (next) setDay(ctx, next);
+  if (next) { setDay(ctx, next); return true; }
+  return false;
 }
 
 function legsFor(state, tripId, date) {
@@ -360,28 +361,54 @@ function bindSwipe(ctx) {
     swipeState = {
       x: event.clientX,
       y: event.clientY,
+      dx: 0,
+      horizontal: false,
       pointerId: event.pointerId,
       startedAt: Date.now()
     };
+    panel.style.transition = "none";
   });
 
-  panel.addEventListener("pointerup", (event) => {
+  panel.addEventListener("pointermove", (event) => {
+    if (!swipeState || swipeState.pointerId !== event.pointerId) return;
+    const dx = event.clientX - swipeState.x;
+    const dy = event.clientY - swipeState.y;
+    if (!swipeState.horizontal) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      swipeState.horizontal = true;
+    }
+    swipeState.dx = dx;
+    panel.style.transform = `translateX(${dx}px)`;
+    panel.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 600));
+  });
+
+  function endSwipe(event, cancelled) {
     if (!swipeState || swipeState.pointerId !== event.pointerId) return;
     const start = swipeState;
     swipeState = null;
-    if (dragState?.active) return;
-    if (Date.now() - lastDragEnd < 350) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
+    const dx = start.dx;
     const elapsed = Date.now() - start.startedAt;
-    if (elapsed > 900) return;
-    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
-    shiftDay(ctx, dx < 0 ? 1 : -1);
-  });
+    const shouldShift = !cancelled && start.horizontal && !dragState?.active
+      && Date.now() - lastDragEnd >= 350 && elapsed <= 1200 && Math.abs(dx) >= 56;
+    panel.style.transition = "transform .22s ease, opacity .22s ease";
+    if (shouldShift) {
+      const width = panel.clientWidth || 320;
+      panel.style.transform = `translateX(${dx < 0 ? -width : width}px)`;
+      panel.style.opacity = "0.4";
+      setTimeout(() => {
+        if (!shiftDay(ctx, dx < 0 ? 1 : -1)) {
+          panel.style.transform = "";
+          panel.style.opacity = "";
+        }
+      }, 200);
+    } else {
+      panel.style.transform = "";
+      panel.style.opacity = "";
+    }
+  }
 
-  panel.addEventListener("pointercancel", () => {
-    swipeState = null;
-  });
+  panel.addEventListener("pointerup", (event) => endSwipe(event, false));
+  panel.addEventListener("pointercancel", (event) => endSwipe(event, true));
 
   panel.addEventListener("keydown", (event) => {
     if (event.target.closest("input, select, textarea, button")) return;
