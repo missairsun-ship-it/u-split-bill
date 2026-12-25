@@ -16,6 +16,7 @@ let dragState = null;
 let dragTimer = null;
 let lastDragEnd = 0;
 let swipeState = null;
+let enterFrom = 0;
 
 function mapsUrl(address) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || "")}`;
@@ -379,7 +380,7 @@ function bindSwipe(ctx) {
     }
     swipeState.dx = dx;
     panel.style.transform = `translateX(${dx}px)`;
-    panel.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 600));
+    panel.style.opacity = String(Math.max(0.88, 1 - Math.abs(dx) / 900));
   });
 
   function endSwipe(event, cancelled) {
@@ -390,17 +391,18 @@ function bindSwipe(ctx) {
     const elapsed = Date.now() - start.startedAt;
     const shouldShift = !cancelled && start.horizontal && !dragState?.active
       && Date.now() - lastDragEnd >= 350 && elapsed <= 1200 && Math.abs(dx) >= 56;
-    panel.style.transition = "transform .22s ease, opacity .22s ease";
+    panel.style.transition = "transform .16s ease, opacity .16s ease";
     if (shouldShift) {
-      const width = panel.clientWidth || 320;
-      panel.style.transform = `translateX(${dx < 0 ? -width : width}px)`;
-      panel.style.opacity = "0.4";
+      panel.style.transform = `translateX(${dx < 0 ? -90 : 90}px)`;
+      panel.style.opacity = "0.85";
       setTimeout(() => {
+        enterFrom = dx < 0 ? 90 : -90;
         if (!shiftDay(ctx, dx < 0 ? 1 : -1)) {
+          enterFrom = 0;
           panel.style.transform = "";
           panel.style.opacity = "";
         }
-      }, 200);
+      }, 150);
     } else {
       panel.style.transform = "";
       panel.style.opacity = "";
@@ -541,6 +543,20 @@ export const schedule = {
   mount(ctx) {
     resetDragState();
     scrollSelectedDay();
+    if (enterFrom) {
+      const panel = document.querySelector("[data-day-swipe]");
+      if (panel) {
+        panel.style.transition = "none";
+        panel.style.transform = `translateX(${enterFrom}px)`;
+        panel.style.opacity = "0.85";
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          panel.style.transition = "transform .2s ease, opacity .2s ease";
+          panel.style.transform = "";
+          panel.style.opacity = "";
+        }));
+      }
+      enterFrom = 0;
+    }
     bindSwipe(ctx);
     bindSpotDrag(ctx);
   },
