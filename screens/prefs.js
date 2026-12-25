@@ -128,7 +128,7 @@ export const prefs = {
           </section>
 
           <div class="mt-16">
-            ${notice("尚未實作：通知、正式權限與 GAS 串接。PWA 可從瀏覽器選單「加入主畫面」安裝。")}
+            ${notice("尚未實作：通知、正式權限與 GAS 串接。PWA 可從瀏覽器選單「加入主畫面」安裝。版本 v18。")}
           </div>
 
           <p class="tiny dim mt-16" style="text-align:center">u 起分帳・重製雛形 v0.1・與舊版完全獨立</p>
