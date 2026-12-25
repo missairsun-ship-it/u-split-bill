@@ -1,5 +1,5 @@
 // u起分帳 — Service Worker（僅快取前端靜態資源，不快取 API）
-const CACHE = "uqsz2-shell-v12";
+const CACHE = "uqsz2-shell-v13";
 const ASSETS = [
   "./",
   "./index.html",
@@ -59,7 +59,7 @@ self.addEventListener("fetch", (event) => {
   // HTML：network-first，避免舊版卡死更新；離線時用快取
   if (request.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
@@ -72,7 +72,7 @@ self.addEventListener("fetch", (event) => {
 
   // 靜態資源：network-first，有網路一律拿最新版並更新快取；離線才用快取
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
