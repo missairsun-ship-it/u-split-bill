@@ -481,6 +481,7 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
   position: absolute; left: 7px; right: 22px; bottom: 8px; height: 18px;
   border-radius: 5px; background: currentColor; opacity: .12;
 }
+.style-opt .preview.has-pattern::before, .style-opt .preview.has-pattern::after { content: none; }
 .style-opt .lbl { font-size: .72rem; font-weight: 700; white-space: nowrap; }
 .style-opt .cap { font-size: .62rem; color: var(--ink-3); }
 
