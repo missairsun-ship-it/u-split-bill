@@ -16,7 +16,6 @@ let dragState = null;
 let dragTimer = null;
 let lastDragEnd = 0;
 let swipeState = null;
-let enterFrom = 0;
 
 function mapsUrl(address) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || "")}`;
@@ -354,22 +353,22 @@ function bindSpotDrag(ctx) {
 
 function bindSwipe(ctx) {
   const panel = document.querySelector("[data-day-swipe]");
-  if (!panel) return;
+  const track = document.querySelector("[data-day-track]");
+  if (!panel || !track) return;
+  const state = getState();
+  const trip = state.db.trips.find((t) => t.id === ctx.route.tripId);
+  const days = trip ? tripDays(trip) : [];
+  const idx = days.indexOf(state.ui.schedule.date);
+  const hasPrev = idx > 0;
+  const hasNext = idx >= 0 && idx < days.length - 1;
+  const setX = (px) => { track.style.transform = `translateX(calc(-100% + ${px}px))`; };
 
   panel.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (event.target.closest("a, button, input, select, textarea, label")) return;
-    swipeState = {
-      x: event.clientX,
-      y: event.clientY,
-      dx: 0,
-      horizontal: false,
-      pointerId: event.pointerId,
-      startedAt: Date.now()
-    };
-    panel.style.transition = "none";
+    swipeState = { x: event.clientX, y: event.clientY, dx: 0, horizontal: false, pointerId: event.pointerId, startedAt: Date.now() };
+    track.style.transition = "none";
   });
-
   panel.addEventListener("pointermove", (event) => {
     if (!swipeState || swipeState.pointerId !== event.pointerId) return;
     const dx = event.clientX - swipeState.x;
@@ -378,44 +377,85 @@ function bindSwipe(ctx) {
       if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
       swipeState.horizontal = true;
     }
+    const resisted = (dx < 0 && !hasNext) || (dx > 0 && !hasPrev) ? dx * 0.35 : dx;
     swipeState.dx = dx;
-    panel.style.transform = `translateX(${dx}px)`;
+    setX(resisted);
   });
-
   function endSwipe(event, cancelled) {
     if (!swipeState || swipeState.pointerId !== event.pointerId) return;
-    const start = swipeState;
-    swipeState = null;
+    const start = swipeState; swipeState = null;
     const dx = start.dx;
-    const elapsed = Date.now() - start.startedAt;
-    const shouldShift = !cancelled && start.horizontal && !dragState?.active
-      && Date.now() - lastDragEnd >= 350 && elapsed <= 1200 && Math.abs(dx) >= 56;
+    const canShift = dx < 0 ? hasNext : hasPrev;
+    const shouldShift = !cancelled && start.horizontal && canShift && !dragState?.active
+      && Date.now() - lastDragEnd >= 350 && Date.now() - start.startedAt <= 1200 && Math.abs(dx) >= 56;
+    track.style.transition = "transform .25s ease";
     if (shouldShift) {
-      enterFrom = dx;
-      if (!shiftDay(ctx, dx < 0 ? 1 : -1)) {
-        enterFrom = 0;
-        panel.style.transition = "transform .2s ease";
-        panel.style.transform = "";
-      }
+      track.style.transform = `translateX(${dx < 0 ? -200 : 0}%)`;
+      setTimeout(() => shiftDay(ctx, dx < 0 ? 1 : -1), 240);
     } else {
-      panel.style.transition = "transform .2s ease";
-      panel.style.transform = "";
+      setX(0);
     }
   }
-
   panel.addEventListener("pointerup", (event) => endSwipe(event, false));
   panel.addEventListener("pointercancel", (event) => endSwipe(event, true));
-
   panel.addEventListener("keydown", (event) => {
     if (event.target.closest("input, select, textarea, button")) return;
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      shiftDay(ctx, -1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      shiftDay(ctx, 1);
-    }
+    if (event.key === "ArrowLeft") { event.preventDefault(); shiftDay(ctx, -1); }
+    else if (event.key === "ArrowRight") { event.preventDefault(); shiftDay(ctx, 1); }
   });
+}
+
+function dayCard(state, trip, members, date, interactive) {
+  const spots = tripSpots(trip.id).filter((sp) => sp.date === date);
+  const legs = legsFor(state, trip.id, date);
+  const legMap = indexLegs(legs);
+  const startMinutes = startMinutesOf(trip, date);
+  const timeline = computeTimeline(spots, startMinutes, legs);
+  const startValue = `${String(Math.floor(startMinutes / 60)).padStart(2, "0")}:${String(startMinutes % 60).padStart(2, "0")}`;
+  return html`
+    <section class="card mt-8" ${interactive ? "" : 'aria-hidden="true"'}>
+      <div class="row-between" style="flex-wrap:wrap;gap:8px">
+        <div>
+          <div class="card-title">${fmtDate(date)}（${weekday(date)}）</div>
+          <div class="card-sub">${spots.length} 個景點・${members.length} 位旅伴</div>
+        </div>
+        <div class="row" style="gap:6px">
+          <label class="tiny dim" ${interactive ? 'for="day-start"' : ""}>每日開始</label>
+          <input class="input" ${interactive ? 'id="day-start" data-change="start"' : "disabled"} type="time" value="${startValue}"
+                 style="width:156px;padding:6px 10px">
+        </div>
+      </div>
+      ${timeline.length
+        ? html`<div class="mt-12 spot-list" ${interactive ? "data-spot-list" : ""}>
+            ${timeline.map((spot, index) => {
+              const next = timeline[index + 1] ?? null;
+              const leg = next ? legMap.get(legKey(spot.id, next.id)) ?? null : null;
+              return html`
+                <div class="spot" data-spot-id="${spot.id}">
+                  <div class="spot-time">${spot.arriveLabel}${spot.dayOffset > 0 ? html`<small>+${spot.dayOffset} 日</small>` : ""}</div>
+                  <div class="spot-body">
+                    <div class="row-between" style="align-items:flex-start">
+                      <h4>${spot.name}</h4>
+                      <div class="spot-actions">
+                        <button class="icon-btn drag-handle" ${interactive ? `data-drag-handle data-id="${spot.id}"` : "disabled"} aria-label="長按拖曳排序 ${spot.name}">${raw(icon("grip", 16))}</button>
+                        <button class="icon-btn" ${interactive ? `data-act="edit" data-id="${spot.id}"` : "disabled"} aria-label="編輯 ${spot.name}">${raw(icon("edit", 16))}</button>
+                        <button class="icon-btn" ${interactive ? `data-act="del" data-id="${spot.id}"` : "disabled"} aria-label="刪除 ${spot.name}">${raw(icon("trash", 16))}</button>
+                      </div>
+                    </div>
+                    ${spot.address
+                      ? html`<a class="addr" href="${mapsUrl(spot.address)}" target="_blank" rel="noopener">${raw(icon("pin", 13))}<span>${spot.address}</span></a>`
+                      : html`<div class="tiny dim mt-4">未設定地址</div>`}
+                    ${spot.note ? html`<div class="note">${spot.note}</div>` : ""}
+                    <div class="tiny dim mt-4">停留 ${spot.dwell} 分・${spot.arriveLabel}–${spot.departLabel}</div>
+                  </div>
+                </div>
+                ${next ? legRow(spot, next, leg) : ""}
+              `;
+            })}
+          </div>`
+        : emptyState("📍", "這天還沒有景點", "點右上角「新增景點」開始安排。")}
+      <div class="mt-12">${notice("地圖第一階段只提供地址與 Google Maps 連結，不內嵌地圖。")}</div>
+    </section>`;
 }
 
 export const schedule = {
@@ -436,13 +476,9 @@ export const schedule = {
     state.ui.schedule.date = selected;
     state.ui.schedule.tripId = tripId;
 
-    const spots = tripSpots(tripId).filter((s) => s.date === selected);
-    const legs = legsFor(state, tripId, selected);
-    const legMap = indexLegs(legs);
-    const startMinutes = startMinutesOf(found, selected);
-    const timeline = computeTimeline(spots, startMinutes, legs);
-
-    const startValue = `${String(Math.floor(startMinutes / 60)).padStart(2, "0")}:${String(startMinutes % 60).padStart(2, "0")}`;
+    const idx = days.indexOf(selected);
+    const prevDate = days[idx - 1] ?? null;
+    const nextDate = days[idx + 1] ?? null;
 
     return html`
       ${topbar({ title: found.name, subtitle: "行程", back: "#/home", tripId })}
@@ -474,60 +510,11 @@ export const schedule = {
 
         <div class="day-swipe" data-day-swipe tabindex="0"
              aria-label="行程內容，可左右滑動或使用左右方向鍵切換日期">
-          <section class="card mt-8">
-            <div class="row-between" style="flex-wrap:wrap;gap:8px">
-              <div>
-                <div class="card-title">${fmtDate(selected)}（${weekday(selected)}）</div>
-                <div class="card-sub">${spots.length} 個景點・${members.length} 位旅伴</div>
-              </div>
-              <div class="row" style="gap:6px">
-                <label class="tiny dim" for="day-start">每日開始</label>
-                <input class="input" id="day-start" data-change="start" type="time" value="${startValue}"
-                       style="width:156px;padding:6px 10px">
-              </div>
-            </div>
-
-            ${timeline.length
-              ? html`<div class="mt-12 spot-list" data-spot-list>
-                  ${timeline.map((spot, index) => {
-                    const next = timeline[index + 1] ?? null;
-                    const leg = next ? legMap.get(legKey(spot.id, next.id)) ?? null : null;
-                    return html`
-                      <div class="spot" data-spot-id="${spot.id}">
-                        <div class="spot-time">
-                          ${spot.arriveLabel}
-                          ${spot.dayOffset > 0 ? html`<small>+${spot.dayOffset} 日</small>` : ""}
-                        </div>
-                        <div class="spot-body">
-                          <div class="row-between" style="align-items:flex-start">
-                            <h4>${spot.name}</h4>
-                            <div class="spot-actions">
-                              <button class="icon-btn drag-handle" data-drag-handle data-id="${spot.id}" aria-label="長按拖曳排序 ${spot.name}">
-                                ${raw(icon("grip", 16))}
-                              </button>
-                              <button class="icon-btn" data-act="edit" data-id="${spot.id}" aria-label="編輯 ${spot.name}">${raw(icon("edit", 16))}</button>
-                              <button class="icon-btn" data-act="del" data-id="${spot.id}" aria-label="刪除 ${spot.name}">${raw(icon("trash", 16))}</button>
-                            </div>
-                          </div>
-                          ${spot.address
-                            ? html`<a class="addr" href="${mapsUrl(spot.address)}" target="_blank" rel="noopener">
-                                ${raw(icon("pin", 13))}<span>${spot.address}</span>
-                              </a>`
-                            : html`<div class="tiny dim mt-4">未設定地址</div>`}
-                          ${spot.note ? html`<div class="note">${spot.note}</div>` : ""}
-                          <div class="tiny dim mt-4">停留 ${spot.dwell} 分・${spot.arriveLabel}–${spot.departLabel}</div>
-                        </div>
-                      </div>
-                      ${next ? legRow(spot, next, leg) : ""}
-                    `;
-                  })}
-                </div>`
-              : emptyState("📍", "這天還沒有景點", "點右上角「新增景點」開始安排。")}
-
-            <div class="mt-12">
-              ${notice("地圖第一階段只提供地址與 Google Maps 連結，不內嵌地圖。")}
-            </div>
-          </section>
+          <div class="day-track" data-day-track>
+            <div class="day-pane">${prevDate ? dayCard(state, found, members, prevDate, false) : ""}</div>
+            <div class="day-pane">${dayCard(state, found, members, selected, true)}</div>
+            <div class="day-pane">${nextDate ? dayCard(state, found, members, nextDate, false) : ""}</div>
+          </div>
         </div>
       </main>
       ${bottomNav("schedule", tripId)}
@@ -537,18 +524,6 @@ export const schedule = {
   mount(ctx) {
     resetDragState();
     scrollSelectedDay();
-    if (enterFrom) {
-      const panel = document.querySelector("[data-day-swipe]");
-      if (panel) {
-        panel.style.transition = "none";
-        panel.style.transform = `translateX(${enterFrom}px)`;
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          panel.style.transition = "transform .25s ease";
-          panel.style.transform = "";
-        }));
-      }
-      enterFrom = 0;
-    }
     bindSwipe(ctx);
     bindSpotDrag(ctx);
   },

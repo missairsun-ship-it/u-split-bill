@@ -171,7 +171,9 @@
 .day-tab.on .d { color: #fff; }
 
 .swipe-hint { margin: -2px 2px 6px; }
-.day-swipe { touch-action: pan-y; border-radius: var(--radius); outline: none; }
+.day-swipe { touch-action: pan-y; border-radius: var(--radius); outline: none; overflow: hidden; }
+.day-track { display: flex; align-items: flex-start; transform: translateX(-100%); will-change: transform; }
+.day-pane { flex: 0 0 100%; min-width: 0; }
 .day-swipe:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .spot {
