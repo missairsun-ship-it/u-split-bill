@@ -390,8 +390,19 @@ function bindSwipe(ctx) {
       && Date.now() - lastDragEnd >= 350 && Date.now() - start.startedAt <= 1200 && Math.abs(dx) >= 56;
     track.style.transition = "transform .25s ease";
     if (shouldShift) {
+      const delta = dx < 0 ? 1 : -1;
+      const targetDate = days[idx + delta];
+      document.querySelectorAll(".day-tab").forEach((tab) => {
+        const on = tab.dataset.date === targetDate;
+        tab.classList.toggle("on", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        if (on) tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      });
+      const panes = track.querySelectorAll(".day-pane");
+      const targetPane = panes[dx < 0 ? 2 : 0];
+      if (targetPane) panel.style.height = `${targetPane.offsetHeight}px`;
       track.style.transform = `translateX(${dx < 0 ? -200 : 0}%)`;
-      setTimeout(() => shiftDay(ctx, dx < 0 ? 1 : -1), 240);
+      setTimeout(() => shiftDay(ctx, delta), 240);
     } else {
       setX(0);
     }
@@ -524,6 +535,9 @@ export const schedule = {
   mount(ctx) {
     resetDragState();
     scrollSelectedDay();
+    const panel = document.querySelector("[data-day-swipe]");
+    const currentPane = document.querySelectorAll(".day-pane")[1];
+    if (panel && currentPane) panel.style.height = `${currentPane.offsetHeight}px`;
     bindSwipe(ctx);
     bindSpotDrag(ctx);
   },
