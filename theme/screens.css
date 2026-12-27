@@ -231,7 +231,7 @@
 .spot { -webkit-touch-callout: none; }
 .drag-handle { touch-action: none; cursor: grab; color: var(--ink-3); }
 .drag-handle:active { cursor: grabbing; }
-.spot { transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease; }
+.spot { transition: opacity .2s ease, box-shadow .2s ease; }
 .spot.dragging {
   background: var(--surface);
   border-radius: 12px;

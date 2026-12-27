@@ -195,6 +195,7 @@ function scrollSelectedDay() {
 function resetDragState() {
   if (dragTimer) clearTimeout(dragTimer);
   dragTimer = null;
+  if (dragState?.row) dragState.row.style.transform = "";
   dragState = null;
   document.body.classList.remove("is-dragging");
 }
@@ -203,6 +204,8 @@ function activateDrag() {
   if (!dragState || dragState.active) return;
   dragState.active = true;
   dragState.row.classList.add("dragging");
+  dragState.followOffset = 0;
+  dragState.followDy = 0;
   document.body.classList.add("is-dragging");
   try {
     dragState.list.setPointerCapture?.(dragState.pointerId);
@@ -236,6 +239,11 @@ function startPress(row, x, y, mode, pointerType, pointerId) {
 function updateDrag(y) {
   if (!dragState?.active) return;
   const { row, list } = dragState;
+  const applyFollow = () => {
+    dragState.followDy = y - dragState.startY + (dragState.followOffset ?? 0);
+    row.style.transform = `translateY(${dragState.followDy}px) scale(1.03)`;
+  };
+  applyFollow();
   const rows = [...list.querySelectorAll("[data-spot-id]")].filter((candidate) => candidate !== row);
   if (!rows.length) return;
 
@@ -253,6 +261,7 @@ function updateDrag(y) {
     ? row.nextElementSibling
     : null;
 
+  const topBefore = row.getBoundingClientRect().top - dragState.followDy;
   if (after) {
     const anchor = target.nextElementSibling?.classList.contains("transport-row")
       ? target.nextElementSibling
@@ -265,6 +274,9 @@ function updateDrag(y) {
     target.before(row);
     if (leg) row.after(leg);
   }
+  const topAfter = row.getBoundingClientRect().top - dragState.followDy;
+  dragState.followOffset = (dragState.followOffset ?? 0) + (topBefore - topAfter);
+  applyFollow();
 }
 
 function saveOrder(ctx) {
