@@ -36,6 +36,24 @@ function tripDays(trip) {
   return dateRange(trip.startDate, trip.endDate);
 }
 
+function countdownCard(trip, days) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = new Date(`${trip.startDate}T00:00:00`);
+  const end = new Date(`${trip.endDate}T00:00:00`);
+  const diff = Math.round((start - today) / 86400000);
+  let main;
+  if (diff > 0) main = `還有 ${diff} 天出發`;
+  else if (today <= end) main = diff === 0 ? "今天出發" : `旅程第 ${-diff + 1} 天`;
+  else main = "旅程已結束";
+  const fmt = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+  return html`
+    <div class="countdown-card">
+      <div class="countdown-name">${trip.name}</div>
+      <div class="countdown-main">${main}</div>
+      <div class="countdown-sub">${fmt(start)} – ${fmt(end)}・共 ${days.length} 天</div>
+    </div>`;
+}
+
 function setDay(ctx, date, { render = true } = {}) {
   if (!date) return;
   const state = getState();
@@ -517,6 +535,7 @@ export const schedule = {
           </button>
         </div>
 
+        ${countdownCard(found, days)}
         <div class="day-strip" role="tablist" aria-label="選擇日期">
           ${days.map((date) => {
             const d = new Date(`${date}T00:00:00`);

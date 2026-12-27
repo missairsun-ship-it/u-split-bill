@@ -540,3 +540,8 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
   .form-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stat-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.countdown-card { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 65%, #ffffff)); color: var(--accent-ink, #fff); border-radius: var(--radius); padding: 16px; text-align: center; margin-bottom: 12px; box-shadow: var(--shadow); }
+.countdown-name { font-size: 13px; opacity: .9; }
+.countdown-main { font-size: 28px; font-weight: 800; margin: 4px 0; }
+.countdown-sub { font-size: 13px; opacity: .9; }
