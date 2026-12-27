@@ -477,9 +477,11 @@ function dayCard(state, trip, members, date, interactive) {
                   <div class="spot-time">${spot.arriveLabel}${spot.dayOffset > 0 ? html`<small>+${spot.dayOffset} 日</small>` : ""}</div>
                   <div class="spot-body">
                     <div class="row-between" style="align-items:flex-start">
-                      <h4>${spot.name}</h4>
-                      <div class="spot-actions">
+                      <div style="display:flex;align-items:center;gap:2px;min-width:0">
                         <button class="icon-btn drag-handle" ${interactive ? `data-drag-handle data-id="${spot.id}"` : "disabled"} aria-label="長按拖曳排序 ${spot.name}">${raw(icon("grip", 16))}</button>
+                        <h4>${spot.name}</h4>
+                      </div>
+                      <div class="spot-actions">
                         <button class="icon-btn" ${interactive ? `data-act="edit" data-id="${spot.id}"` : "disabled"} aria-label="編輯 ${spot.name}">${raw(icon("edit", 16))}</button>
                         <button class="icon-btn" ${interactive ? `data-act="del" data-id="${spot.id}"` : "disabled"} aria-label="刪除 ${spot.name}">${raw(icon("trash", 16))}</button>
                       </div>
