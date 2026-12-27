@@ -231,12 +231,18 @@
 .spot { -webkit-touch-callout: none; }
 .drag-handle { touch-action: none; cursor: grab; color: var(--ink-3); }
 .drag-handle:active { cursor: grabbing; }
+.spot { transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease; }
 .spot.dragging {
-  background: var(--accent-soft);
+  background: var(--surface);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
-  opacity: .88;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .28);
+  outline: 2px solid var(--accent);
+  opacity: 1;
+  transform: scale(1.03);
+  position: relative;
+  z-index: 5;
 }
+body.is-dragging .spot:not(.dragging) { opacity: .45; }
 body.is-dragging, body.is-dragging * { user-select: none !important; cursor: grabbing !important; }
 
 .transport-row {
