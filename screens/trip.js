@@ -184,7 +184,7 @@ export const trip = {
               <div class="card-title">分類占比</div>
               <div class="mt-8">
                 ${chartToggle(chartMode)}
-                ${categoryChart(summary.categories, summary.totalTwd, chartMode, 4)}
+                <div data-chart-area>${categoryChart(summary.categories, summary.totalTwd, chartMode, 4)}</div>
               </div>
             </section>
           </aside>
@@ -196,7 +196,13 @@ export const trip = {
   actions: {
     chart(ctx, el) {
       chartMode = el.dataset.mode === "pie" ? "pie" : "bar";
-      commit({ persist: false });
+      const state = getState();
+      const trip = state.db.trips.find((x) => x.id === ctx.route.tripId);
+      if (!trip) return;
+      const summary = tripSummary(trip, tripMembers(ctx.route.tripId), tripExpenses(ctx.route.tripId));
+      const area = document.querySelector("[data-chart-area]");
+      if (area) area.innerHTML = String(categoryChart(summary.categories, summary.totalTwd, chartMode, 4));
+      document.querySelectorAll(".chart-btn").forEach((b) => b.classList.toggle("on", b.dataset.mode === chartMode));
     }
   }
 };

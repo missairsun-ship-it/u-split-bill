@@ -89,7 +89,7 @@ export const settle = {
               <span class="pill">${Object.keys(summary.categories).length} 類</span>
             </div>
             ${chartToggle(chartMode)}
-            ${categoryChart(summary.categories, summary.totalTwd, chartMode)}
+            <div data-chart-area>${categoryChart(summary.categories, summary.totalTwd, chartMode)}</div>
           </section>
 
           <section class="card">
@@ -133,7 +133,13 @@ export const settle = {
   actions: {
     chart(ctx, el) {
       chartMode = el.dataset.mode === "pie" ? "pie" : "bar";
-      commit({ persist: false });
+      const state = getState();
+      const trip = state.db.trips.find((x) => x.id === ctx.route.tripId);
+      if (!trip) return;
+      const summary = tripSummary(trip, tripMembers(ctx.route.tripId), tripExpenses(ctx.route.tripId));
+      const area = document.querySelector("[data-chart-area]");
+      if (area) area.innerHTML = String(categoryChart(summary.categories, summary.totalTwd, chartMode));
+      document.querySelectorAll(".chart-btn").forEach((b) => b.classList.toggle("on", b.dataset.mode === chartMode));
     }
   }
 };
