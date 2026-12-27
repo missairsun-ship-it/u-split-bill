@@ -4,9 +4,12 @@ import { html, raw } from "../shared/markup.js";
 import { fmtJpyChi, fmtTwd, pct } from "../shared/pretty.js";
 import { topbar, bottomNav, avatar, notice, emptyState } from "../widgets/chrome.js";
 import { icon } from "../widgets/glyphs.js";
-import { getState, tripMembers, tripExpenses } from "../engine/store.js";
+import { commit, getState, tripMembers, tripExpenses } from "../engine/store.js";
 import { tripSummary, suggestTransfers } from "../model/settle.js";
 import { CATEGORY_ICON, CATEGORY_LABEL } from "../model/expense.js";
+
+let chartMode = "bar";
+const PIE_COLORS = ["#e56b8c", "#3a9ad9", "#5da423", "#f2a93b", "#9b7ed9", "#0e9594", "#d64541", "#8a6d3b"];
 
 export const settle = {
   render(ctx) {
@@ -86,10 +89,33 @@ export const settle = {
               </div>
               <span class="pill">${Object.keys(summary.categories).length} 類</span>
             </div>
+            <div class="chart-toggle">
+              <button class="chart-btn ${chartMode === "bar" ? "on" : ""}" data-act="chart" data-mode="bar">長條</button>
+              <button class="chart-btn ${chartMode === "pie" ? "on" : ""}" data-act="chart" data-mode="pie">圓餅圖</button>
+            </div>
             ${Object.keys(summary.categories).length
-              ? Object.entries(summary.categories)
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([key, value]) => html`
+              ? (() => {
+                  const entries = Object.entries(summary.categories).sort((a, b) => b[1] - a[1]);
+                  if (chartMode === "pie") {
+                    let acc = 0;
+                    const stops = entries.map(([, value], i) => {
+                      const start = acc;
+                      acc += summary.totalTwd ? (value / summary.totalTwd) * 100 : 0;
+                      return `${PIE_COLORS[i % PIE_COLORS.length]} ${start}% ${acc}%`;
+                    }).join(", ");
+                    return html`
+                      <div class="pie-chart" style="background:conic-gradient(${stops})" role="img" aria-label="支出分類圓餅圖"></div>
+                      ${entries.map(([key, value], i) => html`
+                        <div class="cat-row">
+                          <div class="cat-top">
+                            <span><i class="pie-dot" style="background:${PIE_COLORS[i % PIE_COLORS.length]}"></i>${CATEGORY_ICON[key] ?? "📦"} ${CATEGORY_LABEL[key] ?? "其他"}</span>
+                            <span class="v num">${fmtTwd(value)}</span>
+                            <span class="pct num">${pct(value, summary.totalTwd)}%</span>
+                          </div>
+                        </div>
+                      `)}`;
+                  }
+                  return entries.map(([key, value]) => html`
                     <div class="cat-row">
                       <div class="cat-top">
                         <span>${CATEGORY_ICON[key] ?? "📦"} ${CATEGORY_LABEL[key] ?? "其他"}</span>
@@ -98,7 +124,8 @@ export const settle = {
                       </div>
                       <div class="bar"><i style="width:${pct(value, summary.totalTwd)}%"></i></div>
                     </div>
-                  `)
+                  `);
+                })()
               : html`<p class="small muted">尚無支出資料。</p>`}
           </section>
 
@@ -139,5 +166,11 @@ export const settle = {
       </main>
       ${bottomNav("settle", tripId)}
     `;
+  },
+  actions: {
+    chart(ctx, el) {
+      chartMode = el.dataset.mode === "pie" ? "pie" : "bar";
+      commit({ persist: false });
+    }
   }
 };

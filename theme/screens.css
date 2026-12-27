@@ -551,3 +551,9 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
 .countdown-name { font-size: 13px; opacity: .9; }
 .countdown-main { font-size: 28px; font-weight: 800; margin: 4px 0; }
 .countdown-sub { font-size: 13px; opacity: .9; }
+
+.chart-toggle { display: flex; gap: 8px; margin-bottom: 12px; }
+.chart-btn { flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 650; }
+.chart-btn.on { background: var(--accent); color: var(--accent-ink, #fff); border-color: var(--accent); }
+.pie-chart { width: 180px; height: 180px; border-radius: 50%; margin: 6px auto 14px; box-shadow: var(--shadow); }
+.pie-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
