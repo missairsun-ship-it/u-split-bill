@@ -4,7 +4,7 @@ import { html, raw } from "../shared/markup.js";
 import { fmtRange, fmtTwd, fmtJpyChi, dayCount, fmtDate } from "../shared/pretty.js";
 import { topbar } from "../widgets/chrome.js";
 import { icon } from "../widgets/glyphs.js";
-import { openModal } from "../widgets/modal.js";
+import { openModal, closeModal, confirmDialog } from "../widgets/modal.js";
 import { showToast } from "../widgets/snack.js";
 import { commit, getState } from "../engine/store.js";
 import { navigate } from "../engine/routes.js";
@@ -44,7 +44,7 @@ function sortTrips(trips) {
 function tripCard(trip, summary, memberCount) {
   const status = statusOf(trip);
   return html`
-    <a class="trip-card" href="#/trip/${trip.id}">
+    <a class="trip-card" data-trip-card="${trip.id}" href="#/trip/${trip.id}">
       <div class="trip-card-top">
         <div class="grow">
           <h3>${trip.name}</h3>
@@ -228,6 +228,59 @@ function joinTripModal() {
   });
 }
 
+function tripMenu(tripId) {
+  const state = getState();
+  const trip = state.db.trips.find((t) => t.id === tripId);
+  if (!trip) return;
+  openModal({
+    title: trip.name,
+    subtitle: "長按選單",
+    confirmText: "關閉",
+    body: html`
+      <div class="stack-sm">
+        <button type="button" class="btn btn-ghost" id="trip-copy" style="width:100%;justify-content:flex-start;min-height:52px">📋 複製旅程（行程與旅伴一起複製，支出不複製）</button>
+        <button type="button" class="btn btn-ghost" id="trip-delete" style="width:100%;justify-content:flex-start;min-height:52px;color:#d64541;font-weight:700">🗑 刪除旅程</button>
+      </div>`
+  });
+  document.querySelector("#trip-copy")?.addEventListener("click", () => {
+    const newTripId = uid("t");
+    const memberMap = new Map();
+    const spotMap = new Map();
+    state.db.trips.push({ ...trip, id: newTripId, name: `${trip.name}（複製）`, status: "planning",
+      inviteCode: `TRIP-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, createdAt: new Date().toISOString() });
+    for (const m of state.db.members.filter((x) => x.tripId === tripId)) {
+      const id = uid("m"); memberMap.set(m.id, id);
+      state.db.members.push({ ...m, id, tripId: newTripId });
+    }
+    for (const sp of (state.db.spots ?? []).filter((x) => x.tripId === tripId)) {
+      const id = uid("s"); spotMap.set(sp.id, id);
+      state.db.spots.push({ ...sp, id, tripId: newTripId });
+    }
+    for (const leg of (state.db.legs ?? []).filter((x) => x.tripId === tripId)) {
+      state.db.legs.push({ ...leg, id: uid("l"), tripId: newTripId,
+        fromSpotId: spotMap.get(leg.fromSpotId) ?? leg.fromSpotId,
+        toSpotId: spotMap.get(leg.toSpotId) ?? leg.toSpotId });
+    }
+    commit(); closeModal(); showToast(`已複製「${trip.name}」`, "ok");
+  });
+  document.querySelector("#trip-delete")?.addEventListener("click", () => {
+    confirmDialog({
+      title: "刪除旅程",
+      message: `確定刪除「${trip.name}」？行程、支出、旅伴會一起刪，不能復原。`,
+      confirmText: "刪除",
+      onConfirm() {
+        state.db.trips = state.db.trips.filter((t) => t.id !== tripId);
+        state.db.members = state.db.members.filter((m) => m.tripId !== tripId);
+        state.db.expenses = state.db.expenses.filter((e) => e.tripId !== tripId);
+        if (state.db.spots) state.db.spots = state.db.spots.filter((x) => x.tripId !== tripId);
+        if (state.db.legs) state.db.legs = state.db.legs.filter((x) => x.tripId !== tripId);
+        commit(); showToast(`已刪除「${trip.name}」`, "ok");
+      }
+    });
+  });
+}
+
+
 export const home = {
   render() {
     const { db } = getState();
@@ -266,6 +319,32 @@ export const home = {
         </p>
       </main>
     `;
+  },
+
+  mount() {
+    document.querySelectorAll("[data-trip-card]").forEach((card) => {
+      let timer = null;
+      let longPressed = false;
+      const start = () => {
+        longPressed = false;
+        timer = setTimeout(() => {
+          longPressed = true;
+          card.classList.add("lifted");
+          navigator.vibrate?.(10);
+          tripMenu(card.dataset.tripCard);
+          setTimeout(() => card.classList.remove("lifted"), 300);
+        }, 500);
+      };
+      const cancel = () => { if (timer) clearTimeout(timer); timer = null; };
+      card.addEventListener("pointerdown", start);
+      card.addEventListener("pointerup", cancel);
+      card.addEventListener("pointerleave", cancel);
+      card.addEventListener("pointermove", cancel);
+      card.addEventListener("contextmenu", (event) => event.preventDefault());
+      card.addEventListener("click", (event) => {
+        if (longPressed) { event.preventDefault(); longPressed = false; }
+      });
+    });
   },
 
   actions: {

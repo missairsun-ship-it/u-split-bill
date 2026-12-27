@@ -561,3 +561,6 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
 .pie-wrap { display: flex; justify-content: center; }
 .pie-chart { position: relative; }
 .pie-label { position: absolute; transform: translate(-50%, -50%); color: #fff; font-weight: 800; font-size: .95rem; text-shadow: 0 1px 3px rgba(0,0,0,.35); pointer-events: none; }
+
+.trip-card { -webkit-touch-callout: none; user-select: none; transition: transform .2s ease, box-shadow .2s ease; }
+.trip-card.lifted { transform: scale(1.02); box-shadow: 0 14px 30px rgba(0,0,0,.25); outline: 2px solid var(--accent); }
