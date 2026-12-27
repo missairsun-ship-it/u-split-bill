@@ -318,3 +318,22 @@ html[data-mode="dark"] { --accent-soft: color-mix(in srgb, var(--accent) 26%, va
 @media (prefers-color-scheme: dark) {
   html[data-mode="system"] { --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
 }
+
+/* 主題色最終覆蓋：放在檔案最後，任何風格下選了都生效 */
+html[data-palette="green"] { --accent: #2f6b4f; --accent-soft: #e2efe8; }
+html[data-palette="blue"]  { --accent: #2563eb; --accent-soft: #e4ecfd; }
+html[data-palette="orange"]{ --accent: #c96a12; --accent-soft: #fbeadc; }
+html[data-palette="purple"]{ --accent: #6d4bc4; --accent-soft: #ece6fa; }
+html[data-palette="lime"]  { --accent: #5da423; --accent-soft: #e9f6d9; }
+html[data-palette="red"]   { --accent: #d64541; --accent-soft: #fdecea; }
+html[data-palette="ink"]   { --accent: #8a6d3b; --accent-soft: #f0e4c8; }
+html[data-palette="cat"]   { --accent: #e56b8c; --accent-soft: #fde7ef; }
+html[data-palette="dog"]   { --accent: #a9744f; --accent-soft: #f3e7d7; }
+html[data-palette="rabbit"]{ --accent: #9b7ed9; --accent-soft: #eee7fb; }
+html[data-palette="sea"]   { --accent: #0e9594; --accent-soft: #dcf2f2; }
+html[data-palette="azure"] { --accent: #3a9ad9; --accent-soft: #e2f0fc; }
+html[data-palette="pine"]  { --accent: #4a7c59; --accent-soft: #e3f0e4; }
+html[data-mode="dark"] { --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
+@media (prefers-color-scheme: dark) {
+  html[data-mode="system"] { --accent-soft: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
+}
