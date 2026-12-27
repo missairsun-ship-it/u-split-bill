@@ -358,14 +358,17 @@ function bindSwipe(ctx) {
   const state = getState();
   const trip = state.db.trips.find((t) => t.id === ctx.route.tripId);
   const days = trip ? tripDays(trip) : [];
-  const idx = days.indexOf(state.ui.schedule.date);
-  const hasPrev = idx > 0;
-  const hasNext = idx >= 0 && idx < days.length - 1;
+  let idx = days.indexOf(state.ui.schedule.date);
+  let hasPrev = idx > 0;
+  let hasNext = idx >= 0 && idx < days.length - 1;
   const setX = (px) => { track.style.transform = `translateX(calc(-100% + ${px}px))`; };
 
   panel.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (event.target.closest("a, button, input, select, textarea, label")) return;
+    idx = days.indexOf(state.ui.schedule.date);
+    hasPrev = idx > 0;
+    hasNext = idx >= 0 && idx < days.length - 1;
     swipeState = { x: event.clientX, y: event.clientY, dx: 0, horizontal: false, pointerId: event.pointerId, startedAt: Date.now() };
     track.style.transition = "none";
   });
@@ -411,7 +414,6 @@ function bindSwipe(ctx) {
         track.style.transform = "translateX(-100%)";
         const addBtn = document.querySelector('[data-act="add"]');
         if (addBtn) addBtn.dataset.date = targetDate;
-        bindSwipe(ctx);
         bindSpotDrag(ctx);
       }, 240);
     } else {
