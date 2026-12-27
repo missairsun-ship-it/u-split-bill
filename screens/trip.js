@@ -6,7 +6,8 @@ import {
 } from "../shared/pretty.js";
 import { topbar, bottomNav, avatar, emptyState } from "../widgets/chrome.js";
 import { icon } from "../widgets/glyphs.js";
-import { getState, tripMembers, tripExpenses, tripSpots } from "../engine/store.js";
+import { commit, getState, tripMembers, tripExpenses, tripSpots } from "../engine/store.js";
+import { chartToggle, categoryChart } from "../widgets/category-chart.js";
 import { tripSummary } from "../model/settle.js";
 import { CATEGORY_ICON, CATEGORY_LABEL, computeExpense } from "../model/expense.js";
 import { dateRange } from "../model/schedule.js";
@@ -22,6 +23,8 @@ function dayInfo(trip) {
   const index = dateRange(trip.startDate, trip.endDate).indexOf(iso);
   return { text: `第 ${index + 1} 天 / 共 ${total} 天`, total };
 }
+
+let chartMode = "bar";
 
 export const trip = {
   render(ctx) {
@@ -180,21 +183,8 @@ export const trip = {
             <section class="card">
               <div class="card-title">分類占比</div>
               <div class="mt-8">
-                ${Object.entries(summary.categories).length
-                  ? Object.entries(summary.categories)
-                      .sort((a, b) => b[1] - a[1])
-                      .slice(0, 4)
-                      .map(([key, value]) => html`
-                        <div class="cat-row">
-                          <div class="cat-top">
-                            <span>${CATEGORY_ICON[key] ?? "📦"} ${CATEGORY_LABEL[key] ?? "其他"}</span>
-                            <span class="v">${fmtTwd(value)}</span>
-                            <span class="pct">${pct(value, summary.totalTwd)}%</span>
-                          </div>
-                          <div class="bar"><i style="width:${pct(value, summary.totalTwd)}%"></i></div>
-                        </div>
-                      `)
-                  : html`<p class="small muted">尚無資料。</p>`}
+                ${chartToggle(chartMode)}
+                ${categoryChart(summary.categories, summary.totalTwd, chartMode, 4)}
               </div>
             </section>
           </aside>
@@ -202,5 +192,11 @@ export const trip = {
       </main>
       ${bottomNav("trip", tripId)}
     `;
+  },
+  actions: {
+    chart(ctx, el) {
+      chartMode = el.dataset.mode === "pie" ? "pie" : "bar";
+      commit({ persist: false });
+    }
   }
 };

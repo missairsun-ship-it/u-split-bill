@@ -1,5 +1,5 @@
 // u起分帳 — Service Worker（僅快取前端靜態資源，不快取 API）
-const CACHE = "uqsz2-shell-v32";
+const CACHE = "uqsz2-shell-v33";
 const ASSETS = [
   "./",
   "./index.html",
@@ -35,7 +35,8 @@ const ASSETS = [
   "./widgets/chrome.js",
   "./widgets/glyphs.js",
   "./widgets/modal.js",
-  "./widgets/snack.js"
+  "./widgets/snack.js",
+  "./widgets/category-chart.js"
 ];
 
 self.addEventListener("install", (event) => {
