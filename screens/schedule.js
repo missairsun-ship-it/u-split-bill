@@ -396,11 +396,8 @@ function bindSwipe(ctx) {
         const on = tab.dataset.date === targetDate;
         tab.classList.toggle("on", on);
         tab.setAttribute("aria-selected", on ? "true" : "false");
-        if (on) tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        if (on) tab.scrollIntoView({ block: "nearest", inline: "center" });
       });
-      const panes = track.querySelectorAll(".day-pane");
-      const targetPane = panes[dx < 0 ? 2 : 0];
-      if (targetPane) panel.style.height = `${targetPane.offsetHeight}px`;
       track.style.transform = `translateX(${dx < 0 ? -200 : 0}%)`;
       setTimeout(() => shiftDay(ctx, delta), 240);
     } else {
@@ -535,9 +532,6 @@ export const schedule = {
   mount(ctx) {
     resetDragState();
     scrollSelectedDay();
-    const panel = document.querySelector("[data-day-swipe]");
-    const currentPane = document.querySelectorAll(".day-pane")[1];
-    if (panel && currentPane) panel.style.height = `${currentPane.offsetHeight}px`;
     bindSwipe(ctx);
     bindSpotDrag(ctx);
   },
