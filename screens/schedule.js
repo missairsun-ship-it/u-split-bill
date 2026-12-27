@@ -36,7 +36,7 @@ function tripDays(trip) {
   return dateRange(trip.startDate, trip.endDate);
 }
 
-function setDay(ctx, date) {
+function setDay(ctx, date, { render = true } = {}) {
   if (!date) return;
   const state = getState();
   const tripId = ctx.route.tripId;
@@ -44,7 +44,7 @@ function setDay(ctx, date) {
   state.ui.schedule.tripId = tripId;
   const trip = state.db.trips.find((t) => t.id === tripId);
   if (trip) trip.lastViewedDate = date;
-  commit();
+  commit({ render });
 }
 
 function shiftDay(ctx, delta) {
@@ -399,7 +399,21 @@ function bindSwipe(ctx) {
         if (on) tab.scrollIntoView({ block: "nearest", inline: "center" });
       });
       track.style.transform = `translateX(${dx < 0 ? -200 : 0}%)`;
-      setTimeout(() => shiftDay(ctx, delta), 240);
+      setTimeout(() => {
+        // 只換卡片區，不重畫整頁，避免背景與日期列閃爍
+        setDay(ctx, targetDate, { render: false });
+        const members = tripMembers(trip.id).filter((m) => m.status !== "exited");
+        const prev = days[idx + delta - 1] ?? null;
+        const next = days[idx + delta + 1] ?? null;
+        track.style.transition = "none";
+        track.innerHTML = [prev, targetDate, next].map((d, i) =>
+          `<div class="day-pane">${d ? String(dayCard(state, trip, members, d, i === 1)) : ""}</div>`).join("");
+        track.style.transform = "translateX(-100%)";
+        const addBtn = document.querySelector('[data-act="add"]');
+        if (addBtn) addBtn.dataset.date = targetDate;
+        bindSwipe(ctx);
+        bindSpotDrag(ctx);
+      }, 240);
     } else {
       setX(0);
     }
