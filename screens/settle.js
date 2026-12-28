@@ -83,18 +83,6 @@ export const settle = {
           <section class="card">
             <div class="card-head">
               <div>
-                <div class="card-title">支出分類統計</div>
-                <div class="card-sub">依台幣金額計算占比</div>
-              </div>
-              <span class="pill">${Object.keys(summary.categories).length} 類</span>
-            </div>
-            ${chartToggle(chartMode)}
-            <div data-chart-area>${categoryChart(summary.categories, summary.totalTwd, chartMode)}</div>
-          </section>
-
-          <section class="card">
-            <div class="card-head">
-              <div>
                 <div class="card-title">建議還款</div>
                 <div class="card-sub">貪婪配對・僅供雛形示範</div>
               </div>

@@ -77,22 +77,12 @@ export const trip = {
               <div class="hero-stat">
                 <small>旅程總花費</small>
                 <div class="big num">${fmtJpyChi(summary.totalChi)}</div>
-                <div class="twd num">${fmtTwd(summary.totalTwd)}・${summary.count} 筆</div>
+                <div class="twd num">${fmtTwd(summary.totalTwd)}・${summary.count} 筆・共同 ${fmtTwd(summary.sharedTwd)}・各付各的 ${fmtTwd(summary.personalTwd)}</div>
               </div>
               <div class="hero-stat">
                 <small>我的花費${me ? `（${me.nickname}）` : ""}</small>
                 <div class="big num">${fmtTwd(myBalance?.owed ?? 0)}</div>
                 <div class="twd">依目前分攤結果</div>
-              </div>
-              <div class="hero-stat">
-                <small>共同支出</small>
-                <div class="big num">${fmtTwd(summary.sharedTwd)}</div>
-                <div class="twd">平均／自訂／依品項</div>
-              </div>
-              <div class="hero-stat">
-                <small>各付各的</small>
-                <div class="big num">${fmtTwd(summary.personalTwd)}</div>
-                <div class="twd">個人費用</div>
               </div>
             </div>
 
@@ -141,20 +131,6 @@ export const trip = {
                   <div class="tiny dim">應收 ${fmtTwd(summary.receivable)}・應付 ${fmtTwd(summary.payable)}</div>
                 </div>
                 <a class="btn btn-ghost btn-sm" href="#/trip/${tripId}/settle">查看結算</a>
-              </div>
-              <div class="mt-12 stack-sm">
-                ${summary.balances.map((row) => {
-                  const member = activeMembers.find((m) => m.id === row.memberId);
-                  return html`
-                    <div class="row" style="font-size:.82rem">
-                      ${avatar(member?.nickname ?? "?", "sm")}
-                      <span class="grow">${member?.nickname ?? "—"}</span>
-                      <span class="num ${row.balance > 0 ? "pos" : row.balance < 0 ? "neg" : "dim"}" style="font-weight:700">
-                        ${row.balance === 0 ? "已結清" : `${row.balance > 0 ? "應收" : "應付"} ${fmtTwd(Math.abs(row.balance))}`}
-                      </span>
-                    </div>
-                  `;
-                })}
               </div>
             </section>
 
