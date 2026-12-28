@@ -31,10 +31,10 @@ export function mountAssistant(route) {
   let targetX = x, raf = null;
   // 預載全部影格，避免換圖卡頓
   [...Object.values(POSES), ...Object.values(FRAMES).flat()].forEach((src) => { const i = new Image(); i.src = src; });
-  const glide = () => {
-    x += (targetX - x) * 0.045;
-    if (Math.abs(targetX - x) < 0.6) { x = targetX; raf = null; }
-    else raf = requestAnimationFrame(glide);
+  const glide = () => { // 固定速度跑，到定點就停，不飄移
+    const d = targetX - x;
+    if (Math.abs(d) <= 3.2) { x = targetX; raf = null; }
+    else { x += Math.sign(d) * 3.2; raf = requestAnimationFrame(glide); }
     el.style.transform = `translate3d(${x}px,0,0)`;
   };
   const say = (t) => { bubble.textContent = t; };
@@ -53,10 +53,10 @@ export function mountAssistant(route) {
     if (frameTimer) clearInterval(frameTimer);
     const frames = FRAMES.idle; let i = 0;
     img.src = frames[0];
-    frameTimer = setInterval(() => { i = (i + 1) % frames.length; img.src = frames[i]; }, 420);
+    frameTimer = setInterval(() => { i = (i + 1) % frames.length; img.src = frames[i]; }, 240);
   };
   const pose = (name) => {
-    if (FRAMES[name]) playFrames(name, name === "run" ? 9 : 5, name === "run" ? 4 : 2);
+    if (FRAMES[name]) playFrames(name, name === "run" ? 10 : 6, name === "run" ? 6 : 3);
     else { if (frameTimer) clearInterval(frameTimer); img.src = POSES[name]; }
     // 平常不說話，只有點牠才說
   };
