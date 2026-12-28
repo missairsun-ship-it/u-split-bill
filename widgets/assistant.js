@@ -23,7 +23,7 @@ export function mountAssistant(route) {
   const el = document.createElement("div");
   el.className = "cat-assistant";
   el.innerHTML = `<div class="cat-bubble" hidden></div>
-    <img class="cat-img" src="${POSES.stretch}" alt="動畫小貓助理">`;
+    <img class="cat-img" src="${POSES.stretch}" alt="動畫小貓助理"><img class="cat-img cat-img-top" alt="" aria-hidden="true">`;
   document.body.appendChild(el);
   const img = el.querySelector(".cat-img");
   const imgTop = el.querySelector(".cat-img-top");
