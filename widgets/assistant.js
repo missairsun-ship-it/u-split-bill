@@ -99,8 +99,33 @@ export function mountAssistant(route) {
     else { pose("hide"); move(Math.random() < 0.5 ? 0 : innerWidth - 120); }
   }
   playIdle();
-  timer = setInterval(act, 5200);
-  setTimeout(act, 1600);
+
+  // 自由奔跑巡邏：隨機座標、速度固定、方向自動翻轉、到定點休息
+  let curY = innerHeight - 190, patrolTimer = null;
+  el.style.top = curY + "px"; el.style.bottom = "auto";
+  const patrol = () => {
+    if (!document.body.contains(el)) return;
+    const tx = 10 + Math.random() * (innerWidth - 130);
+    const ty = 70 + Math.random() * (innerHeight - 280);
+    const dist = Math.hypot(tx - x, ty - curY);
+    const dur = Math.max(0.8, dist / 190);
+    img.style.transform = tx < x ? "scaleX(-1)" : "";
+    imgTop.style.transform = img.style.transform;
+    el.style.transition = `transform ${dur}s linear, top ${dur}s linear`;
+    x = targetX = tx; curY = ty;
+    el.style.transform = `translate3d(${x}px,0,0)`;
+    el.style.top = curY + "px";
+    el.classList.add("is-running");
+    pose("run");
+    patrolTimer = setTimeout(() => {
+      el.classList.remove("is-running");
+      const r = Math.random();
+      if (r < 0.35) pose("yawn"); else if (r < 0.6) pose("yarn"); else playIdle();
+      patrolTimer = setTimeout(patrol, 2200 + Math.random() * 2200);
+    }, dur * 1000);
+  };
+  patrolTimer = setTimeout(patrol, 1200);
+
   // 拖著走（XP 小精靈）
   let drag = null;
   img.addEventListener("pointerdown", (e) => { drag = { dx: e.clientX - el.getBoundingClientRect().left, dy: e.clientY - el.getBoundingClientRect().top, moved: false }; });
