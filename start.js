@@ -13,6 +13,7 @@ import { expense } from "./screens/expense.js";
 import { companions } from "./screens/companions.js";
 import { settle } from "./screens/settle.js";
 import { prefs } from "./screens/prefs.js";
+import { mountAssistant } from "./widgets/assistant.js";
 
 applyPrefs(loadPrefs());
 
@@ -41,6 +42,7 @@ function render() {
   const app = document.getElementById("app");
   app.innerHTML = String(screen.render(ctx));
   screen.mount?.(ctx);
+  mountAssistant(route);
 
   const routeKey = `${route.name}:${route.tripId ?? ""}:${route.id ?? ""}`;
   if (routeKey !== lastRouteKey) {

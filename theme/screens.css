@@ -564,3 +564,10 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
 
 .trip-card { -webkit-touch-callout: none; user-select: none; transition: transform .2s ease, box-shadow .2s ease; }
 .trip-card.lifted { transform: scale(1.02); box-shadow: 0 14px 30px rgba(0,0,0,.25); outline: 2px solid var(--accent); }
+
+.cat-assistant { position: fixed; right: 10px; bottom: 76px; z-index: 40; width: 132px; text-align: right; pointer-events: none; }
+.cat-assistant .cat-img { width: 132px; display: block; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); }
+.cat-bubble { display: inline-block; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; font-size: .78rem; box-shadow: var(--shadow); margin-bottom: 2px; }
+.cat-add { pointer-events: auto; margin-top: 2px; border: none; border-radius: 999px; padding: 8px 14px; min-height: 36px; background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 6px 14px rgba(0,0,0,.2); cursor: pointer; }
+.cat-assistant.hop .cat-img { animation: cat-hop .35s ease; }
+@keyframes cat-hop { 30% { transform: translateY(-10px) rotate(-4deg); } }
