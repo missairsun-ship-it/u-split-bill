@@ -22,18 +22,21 @@ export function mountAssistant(route) {
   if (!route.tripId) return;
   const el = document.createElement("div");
   el.className = "cat-assistant";
-  el.innerHTML = `<div class="cat-bubble">喵～點我說話</div>
-    <img class="cat-img" src="${POSES.stretch}" alt="動畫小貓助理">
-    <div class="cat-panel" hidden>
-      <input class="cat-input" placeholder="拉麵 1200／今天花多少">
-      <button type="button" class="cat-send">說</button>
-    </div>`;
+  el.innerHTML = `<div class="cat-bubble" hidden></div>
+    <img class="cat-img" src="${POSES.stretch}" alt="動畫小貓助理">`;
   document.body.appendChild(el);
   const img = el.querySelector(".cat-img");
   const bubble = el.querySelector(".cat-bubble");
-  const panel = el.querySelector(".cat-panel");
-  const input = el.querySelector(".cat-input");
-  let x = Math.random() * 55; // vw-ish percent of track
+  let x = Math.random() * (innerWidth - 130);
+  let targetX = x, raf = null;
+  // 預載全部影格，避免換圖卡頓
+  [...Object.values(POSES), ...Object.values(FRAMES).flat()].forEach((src) => { const i = new Image(); i.src = src; });
+  const glide = () => {
+    x += (targetX - x) * 0.045;
+    if (Math.abs(targetX - x) < 0.6) { x = targetX; raf = null; }
+    else raf = requestAnimationFrame(glide);
+    el.style.transform = `translate3d(${x}px,0,0)`;
+  };
   const say = (t) => { bubble.textContent = t; };
   const playFrames = (name, fps = 6, loops = 2) => {
     const frames = FRAMES[name]; if (!frames) return;
@@ -55,39 +58,39 @@ export function mountAssistant(route) {
   const pose = (name) => {
     if (FRAMES[name]) playFrames(name, name === "run" ? 9 : 5, name === "run" ? 4 : 2);
     else { if (frameTimer) clearInterval(frameTimer); img.src = POSES[name]; }
-    say(SAY[name][Math.floor(Math.random() * SAY[name].length)]);
+    // 平常不說話，只有點牠才說
   };
   const move = (nx) => {
-    const dir = nx < x ? -1 : 1;
-    x = Math.max(0, Math.min(68, nx));
-    el.style.left = x + "vw";
-    img.style.transform = dir < 0 ? "scaleX(-1)" : "";
+    targetX = Math.max(0, Math.min(innerWidth - 120, nx));
+    img.style.transform = targetX < x ? "scaleX(-1)" : "";
+    if (!raf) raf = requestAnimationFrame(glide);
   };
-  el.style.left = x + "vw";
+  el.style.left = "0px";
   el.style.right = "auto";
+  el.style.transform = `translate3d(${x}px,0,0)`;
 
   function act() {
     if (!document.body.contains(el)) { clearInterval(timer); timer = null; return; }
     el.classList.remove("hanging", "hopping");
     const r = Math.random();
-    if (r < 0.30) { pose("run"); move(x + (Math.random() < 0.5 ? -28 : 28)); }
+    if (r < 0.30) { pose("run"); move(x + (Math.random() < 0.5 ? -180 : 180)); }
     else if (r < 0.42) pose("yawn");
     else if (r < 0.54) { pose("yarn"); el.classList.add("hopping"); }
-    else if (r < 0.64) { pose("bfly"); el.classList.add("hopping"); move(x + 14); }
+    else if (r < 0.64) { pose("bfly"); el.classList.add("hopping"); move(x + 90); }
     else if (r < 0.72) pose("sleep");
     else if (r < 0.80) { // 掛在字卡上
       const card = document.querySelector(".card, .trip-card, .hero-stat");
-      pose("stretch"); say(SAY.hang[0]); el.classList.add("hanging");
-      if (card) { const rect = card.getBoundingClientRect(); el.style.left = Math.max(0, rect.right - 96) + "px"; el.style.bottom = Math.max(70, innerHeight - rect.top - 30) + "px"; }
+      pose("stretch"); el.classList.add("hanging");
+      if (card) { const rect = card.getBoundingClientRect(); move(rect.right - 96); el.style.bottom = Math.max(70, innerHeight - rect.top - 30) + "px"; }
       setTimeout(() => { el.style.bottom = "76px"; }, 3200);
     }
     else if (r < 0.88) { // 抓字卡
-      pose("bite"); say(SAY.grab[0]);
+      pose("bite");
       const card = document.querySelector(".card, .trip-card");
       if (card) { card.classList.remove("cat-shake"); void card.offsetWidth; card.classList.add("cat-shake"); }
     }
     else if (r < 0.94) { pose("bite"); const card = document.querySelector(".card"); if (card) { card.classList.remove("cat-shake"); void card.offsetWidth; card.classList.add("cat-shake"); } }
-    else { pose("hide"); move(Math.random() < 0.5 ? 0 : 68); }
+    else { pose("hide"); move(Math.random() < 0.5 ? 0 : innerWidth - 120); }
   }
   playIdle();
   timer = setInterval(act, 5200);
@@ -98,52 +101,21 @@ export function mountAssistant(route) {
   addEventListener("pointermove", (e) => {
     if (!drag) return;
     drag.moved = true;
-    el.style.left = Math.max(0, Math.min(innerWidth - 110, e.clientX - drag.dx)) + "px";
+    x = targetX = Math.max(0, Math.min(innerWidth - 110, e.clientX - drag.dx));
+    el.style.transform = `translate3d(${x}px,0,0)`;
     el.style.bottom = Math.max(64, Math.min(innerHeight - 150, innerHeight - (e.clientY - drag.dy) - 120)) + "px";
     pose("run");
   });
-  addEventListener("pointerup", () => { if (drag?.moved) say("放我下來啦"); drag = null; });
+  addEventListener("pointerup", () => { if (drag?.moved) { bubble.hidden = false; say("放我下來啦"); clearTimeout(bubble._t); bubble._t = setTimeout(() => { bubble.hidden = true; }, 2000); } drag = null; });
 
   img.addEventListener("click", (e) => {
     const rect = img.getBoundingClientRect();
     const top = (e.clientY - rect.top) / rect.height < 0.45;
-    panel.hidden = false;
+    bubble.hidden = false;
+    clearTimeout(bubble._t); bubble._t = setTimeout(() => { bubble.hidden = true; }, 2600);
     if (top) { pose("stretch"); say("呼嚕呼嚕，摸頭舒服"); }
     else { pose("yawn"); say("肚子不能亂摸啦，喵"); el.classList.remove("hopping"); void el.offsetWidth; el.classList.add("hopping"); }
     navigator.vibrate?.(10);
   });
 
-  function answer() {
-    const v = input.value.trim(); if (!v) return;
-    const state = getState();
-    const trip = state.db.trips.find((t) => t.id === route.tripId);
-    const members = tripMembers(route.tripId).filter((m) => m.status !== "exited");
-    const m = v.match(/(.+?)\s*(\d[\d,]*)/);
-    if (/花多少|總共|多少錢/.test(v) && !m) {
-      const s = tripSummary(trip, members, tripExpenses(route.tripId));
-      say(`總共 NT$${s.totalTwd.toLocaleString()}，${s.count} 筆`);
-    } else if (/結清|誰欠|還沒/.test(v)) {
-      const s = tripSummary(trip, members, tripExpenses(route.tripId));
-      say(s.unsettled > 0 ? `還有 NT$${s.unsettled.toLocaleString()} 沒結清` : "都結清了，喵");
-    } else if (m) {
-      const title = m[1].replace(/記|幫我/g, "").trim() || "支出";
-      const amount = Number(m[2].replace(/,/g, ""));
-      const me = members.find((mm) => mm.role === "primary_manager") ?? members[0];
-      const now = new Date().toISOString();
-      const cat = /車|地鐵|機票|交通/.test(title) ? "transport" : /飯店|住宿/.test(title) ? "stay" : /票/.test(title) ? "ticket" : "food";
-      state.db.expenses.push({
-        id: uid("e"), tripId: route.tripId, title, date: now.slice(0, 10), category: cat,
-        currency: "JPY", mode: "items", totalAmount: amount,
-        items: [{ id: uid("i"), name: title, qty: 1, unit: "份", unitPrice: amount, itemDiscount: 0, note: "", allocations: {} }],
-        payments: [{ id: uid("p"), memberId: me?.id ?? "", method: "cash", jpyAmount: amount, rate: 0.213, actualTwd: "" }],
-        discount: 0, reward: 0, rewardMode: "proportional", splitMode: "average", customChi: {},
-        note: "小貓助理幫記", status: "active", createdBy: me?.id ?? "", createdAt: now,
-        updatedBy: me?.nickname ?? "", updatedByMemberId: me?.id ?? "", updatedAt: now
-      });
-      pose("yarn"); say(`喵，記好了「${title}」¥${amount.toLocaleString()}`);
-      input.value = ""; commit(); showToast(`小貓記好了「${title}」`, "ok");
-    } else say("這樣說：拉麵 1200");
-  }
-  el.querySelector(".cat-send").addEventListener("click", answer);
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter") answer(); });
 }

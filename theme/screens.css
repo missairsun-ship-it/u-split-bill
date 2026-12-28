@@ -593,3 +593,6 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
 
 .cat-bubble { background: #fffbe6; border: 1px solid #d8c98a; border-radius: 10px; color: #333; }
 .cat-assistant .cat-img { touch-action: none; }
+
+.cat-assistant { transition: bottom 1s ease; will-change: transform; }
+.cat-bubble[hidden] { display: none; }
