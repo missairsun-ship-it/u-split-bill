@@ -28,6 +28,23 @@ export function mountAssistant(route) {
     navigator.vibrate?.(10);
   });
   el.querySelector(".cat-add").addEventListener("click", () => quickAdd(route.tripId));
+  // 自己動來動去：呼吸伸懶腰、偶爾散步換位置、打哈欠
+  let wander = 0;
+  const timer = setInterval(() => {
+    if (!document.body.contains(el)) { clearInterval(timer); return; }
+    const r = Math.random();
+    el.classList.remove("stretch", "yawn");
+    if (r < 0.45) {
+      wander = Math.max(-140, Math.min(0, wander + (Math.random() < 0.5 ? -70 : 70)));
+      el.style.transform = `translateX(${wander}px)`;
+      img.style.transform = wander < -10 && Math.random() < 0.5 ? "scaleX(-1)" : "";
+    } else if (r < 0.75) {
+      void el.offsetWidth; el.classList.add("stretch");
+    } else {
+      void el.offsetWidth; el.classList.add("yawn");
+      bubble.textContent = "哈～有點睏，記完再睡";
+    }
+  }, 3500);
 }
 
 function quickAdd(tripId) {
