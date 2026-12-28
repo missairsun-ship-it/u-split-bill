@@ -23,15 +23,10 @@ export function mountAssistant(route) {
   const el = document.createElement("div");
   el.className = "cat-assistant";
   el.innerHTML = `<div class="cat-bubble" hidden></div>
-    <img class="cat-img" src="${POSES.stretch}" alt="動畫小貓助理"><img class="cat-img cat-img-top" alt="" aria-hidden="true">`;
+    <img class="cat-img" src="${POSES.stretch}" alt="動畫小貓助理">`;
   document.body.appendChild(el);
   const img = el.querySelector(".cat-img");
-  const imgTop = el.querySelector(".cat-img-top");
-  const setImg = (src) => { // 交叉淡化，換動作不跳
-    if (img.dataset.src === src) return;
-    imgTop.src = src; imgTop.style.opacity = "1";
-    setTimeout(() => { img.src = src; img.dataset.src = src; imgTop.style.opacity = "0"; }, 130);
-  };
+  const setImg = (src) => { if (img.dataset.src !== src) { img.src = src; img.dataset.src = src; } };
   const bubble = el.querySelector(".cat-bubble");
   let x = Math.random() * (innerWidth - 130);
   let targetX = x, raf = null;
@@ -110,7 +105,6 @@ export function mountAssistant(route) {
     const dist = Math.hypot(tx - x, ty - curY);
     const dur = Math.max(0.8, dist / 190);
     img.style.transform = tx < x ? "scaleX(-1)" : "";
-    imgTop.style.transform = img.style.transform;
     el.style.transition = `transform ${dur}s linear, top ${dur}s linear`;
     x = targetX = tx; curY = ty;
     el.style.transform = `translate3d(${x}px,0,0)`;
