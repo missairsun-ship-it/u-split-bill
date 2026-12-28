@@ -596,3 +596,7 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
 
 .cat-assistant { transition: bottom 1s ease; will-change: transform; }
 .cat-bubble[hidden] { display: none; }
+
+.cat-assistant { width: 104px; }
+.cat-img { width: 104px; height: 104px; object-fit: contain; display: block; }
+.cat-img-top { position: absolute; left: 0; bottom: 0; opacity: 0; transition: opacity .13s linear; pointer-events: none; }
