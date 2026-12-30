@@ -60,8 +60,8 @@ export function mountAssistant(route){
    el.style.left="0px";el.style.top="0px";el.style.right="auto";el.style.bottom="auto";el.style.transition="none";
    el.style.transform=`translate3d(${x}px,${y}px,0)`;
    const sc=eff==="grabbed"?1.35:1;
-   const still=eff==="sit"||eff==="lie"||(ONCE.has(eff)&&eff!=="grabbed"&&frame>=frames.length-1); const breathe=still?1+0.025*Math.sin(now/620):1; // 所有靜止停留呼吸起伏（過渡動作播完後），走/跑/被抓不加，腳掌貼地
-   img.style.transform=`scaleX(${dir<0?-sc:sc}) scaleY(${sc*breathe})`;img.style.transformOrigin="50% 100%";
+   const still=eff==="sit"||eff==="lie"||(ONCE.has(eff)&&eff!=="grabbed"&&frame>=frames.length-1); const b=still?Math.sin(now/620):0; // 所有靜止停留呼吸（過渡播完後），走/跑/被抓不加
+   img.style.transform=`scaleX(${(dir<0?-sc:sc)*(1+0.018*b)}) scaleY(${sc*(1+0.022*b)})`;img.style.transformOrigin=still?"50% 68%":"50% 100%"; // 以肚子(約68%高)為中心起伏，頭腳幅度小、不整隻同幅
    const src=frames[frame]; if(img.dataset.src!==src){img.src=src;img.dataset.src=src;}
    if(!tick._save||now-tick._save>500){tick._save=now;try{sessionStorage.setItem("uqsz2:cat-pos",JSON.stringify({x,y,t:Date.now()}));}catch{}}
    raf=requestAnimationFrame(tick);
