@@ -44,27 +44,44 @@ export function mountAssistant(route){
        else{x+=dx/dist*step;y+=dy/dist*step;if(Math.abs(dx)>4)dir=dx<0?-1:1;}
      } else if(now>=stateUntil){ if(queued){const q=queued;queued=null;setState(q,now,queuedDur);} else Math.random()<0.75?pickTarget(now):rest(now); }
    }
-   const eff=drag?"grabbed":state;
+   const eff=(drag&&drag.grabbed)?"grabbed":state;
    frameAcc+=dt*fps[eff];
    const frames=FRAMES[eff];
-   while(frameAcc>=1){frameAcc--;frame=(ONCE.has(eff)&&!drag)?Math.min(frame+1,frames.length-1):(frame+1)%frames.length;}
+   while(frameAcc>=1){frameAcc--;frame=ONCE.has(eff)?Math.min(frame+1,frames.length-1):(frame+1)%frames.length;}
    clamp();
    el.style.left="0px";el.style.top="0px";el.style.right="auto";el.style.bottom="auto";el.style.transition="none";
    el.style.transform=`translate3d(${x}px,${y}px,0)`;
-   img.style.transform=dir<0?"scaleX(-1)":"";
+   const sc=eff==="grabbed"?1.35:1;img.style.transform=`scaleX(${dir<0?-sc:sc}) scaleY(${sc})`;img.style.transformOrigin="50% 100%";
    const src=frames[frame]; if(img.dataset.src!==src){img.src=src;img.dataset.src=src;}
    raf=requestAnimationFrame(tick);
  }
  raf=requestAnimationFrame(tick);
- img.addEventListener("pointerdown",e=>{drag={dx:e.clientX-x,dy:e.clientY-y,moved:false};});
- addEventListener("pointermove",e=>{if(!drag)return;drag.moved=true;x=e.clientX-drag.dx;y=e.clientY-drag.dy;clamp();});
- addEventListener("pointerup",()=>{if(drag?.moved){bubble.hidden=false;bubble.textContent="放我下來啦";clearTimeout(bubble._t);bubble._t=setTimeout(()=>bubble.hidden=true,2000);rest(performance.now());}drag=null;});
- img.addEventListener("click",e=>{
-   if(drag?.moved)return;
-   const rect=img.getBoundingClientRect(),top=(e.clientY-rect.top)/rect.height<0.45;
-   bubble.hidden=false;clearTimeout(bubble._t);bubble._t=setTimeout(()=>bubble.hidden=true,2600);
-   const lines=SAY[state]||SAY.idle;
-   bubble.textContent=top?"呼嚕呼嚕，摸頭舒服":lines[Math.floor(Math.random()*lines.length)];
-   navigator.vibrate?.(10);
+ const say=(txt,ms=2600)=>{bubble.hidden=false;bubble.textContent=txt;clearTimeout(bubble._t);bubble._t=setTimeout(()=>bubble.hidden=true,ms);};
+ img.addEventListener("contextmenu",e=>e.preventDefault());
+ img.addEventListener("selectstart",e=>e.preventDefault());
+ img.draggable=false;
+ img.addEventListener("pointerdown",e=>{
+   e.preventDefault();
+   drag={dx:e.clientX-x,dy:e.clientY-y,moved:false,grabbed:false,t:performance.now(),sx:e.clientX,sy:e.clientY,
+     timer:setTimeout(()=>{if(drag){drag.grabbed=true;frame=0;frameAcc=0;navigator.vibrate?.(15);say("放我下來啦",1800);}},1000)};
  });
+ addEventListener("pointermove",e=>{
+   if(!drag)return;
+   if(!drag.grabbed){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10){clearTimeout(drag.timer);}return;}
+   drag.moved=true;x=e.clientX-drag.dx;y=e.clientY-drag.dy;clamp();
+ });
+ const endDrag=e=>{
+   if(!drag)return; clearTimeout(drag.timer);
+   const wasGrabbed=drag.grabbed, dur=performance.now()-drag.t;
+   drag=null;
+   if(wasGrabbed){say("放我下來啦",2000);rest(performance.now());}
+   else if(dur<1000){
+     const rect=img.getBoundingClientRect(),top=e&&e.clientY?(e.clientY-rect.top)/rect.height<0.45:false;
+     const lines=SAY[state]||SAY.idle;
+     say(top?"呼嚕呼嚕，摸頭舒服":lines[Math.floor(Math.random()*lines.length)]);
+     navigator.vibrate?.(10);
+   }
+ };
+ addEventListener("pointerup",endDrag);
+ addEventListener("pointercancel",endDrag);
 }

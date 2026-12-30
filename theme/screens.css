@@ -597,9 +597,11 @@ body.is-dragging, body.is-dragging * { user-select: none !important; cursor: gra
 .cat-assistant { transition: bottom 1s ease; will-change: transform; }
 .cat-bubble[hidden] { display: none; }
 
-.cat-assistant { width: 104px; }
-.cat-img { width: 104px; height: 104px; object-fit: contain; display: block; }
+.cat-assistant { width: 120px; }
+.cat-img { width: 120px; height: 120px; object-fit: contain; display: block; }
 .cat-img-top { position: absolute; left: 0; bottom: 0; opacity: 0; transition: opacity .13s linear; pointer-events: none; }
 
 .cat-assistant.is-running .cat-img { animation: cat-run-bounce .32s infinite alternate ease-in-out; }
 @keyframes cat-run-bounce { from { margin-top: 0; } to { margin-top: -7px; } }
+
+.cat-assistant,.cat-assistant .cat-img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;}
