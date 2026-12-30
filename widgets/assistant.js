@@ -61,7 +61,11 @@ export function mountAssistant(route){
  img.addEventListener("selectstart",e=>e.preventDefault());
  img.draggable=false;
  img.addEventListener("pointerdown",e=>{
-   e.preventDefault();
+   e.preventDefault(); img.setPointerCapture?.(e.pointerId);
+   const rect=img.getBoundingClientRect(),top=(e.clientY-rect.top)/rect.height<0.45;
+   const lines=SAY[state]||SAY.idle;
+   say(top?"呼嚕呼嚕，摸頭舒服":lines[Math.floor(Math.random()*lines.length)]);
+   navigator.vibrate?.(10);
    drag={dx:e.clientX-x,dy:e.clientY-y,moved:false,grabbed:false,t:performance.now(),sx:e.clientX,sy:e.clientY,
      timer:setTimeout(()=>{if(drag){drag.grabbed=true;frame=0;frameAcc=0;navigator.vibrate?.(15);say("放我下來啦",1800);}},1000)};
  });
@@ -75,12 +79,7 @@ export function mountAssistant(route){
    const wasGrabbed=drag.grabbed, dur=performance.now()-drag.t;
    drag=null;
    if(wasGrabbed){say("放我下來啦",2000);rest(performance.now());}
-   else if(dur<1000){
-     const rect=img.getBoundingClientRect(),top=e&&e.clientY?(e.clientY-rect.top)/rect.height<0.45:false;
-     const lines=SAY[state]||SAY.idle;
-     say(top?"呼嚕呼嚕，摸頭舒服":lines[Math.floor(Math.random()*lines.length)]);
-     navigator.vibrate?.(10);
-   }
+   // 速點對話已在 pointerdown 立刻顯示，放開不重複、不等待
  };
  addEventListener("pointerup",endDrag);
  addEventListener("pointercancel",endDrag);
