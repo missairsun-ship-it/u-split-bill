@@ -60,7 +60,7 @@ export function mountAssistant(route){
    el.style.left="0px";el.style.top="0px";el.style.right="auto";el.style.bottom="auto";el.style.transition="none";
    el.style.transform=`translate3d(${x}px,${y}px,0)`;
    const sc=eff==="grabbed"?1.35:1;
-   const breathe=(eff==="sit"||eff==="lie")?1+0.025*Math.sin(now/620):1; // 坐/趴呼吸起伏：平滑循環，不跳格，腳掌貼地
+   const still=eff==="sit"||eff==="lie"||(ONCE.has(eff)&&eff!=="grabbed"&&frame>=frames.length-1); const breathe=still?1+0.025*Math.sin(now/620):1; // 所有靜止停留呼吸起伏（過渡動作播完後），走/跑/被抓不加，腳掌貼地
    img.style.transform=`scaleX(${dir<0?-sc:sc}) scaleY(${sc*breathe})`;img.style.transformOrigin="50% 100%";
    const src=frames[frame]; if(img.dataset.src!==src){img.src=src;img.dataset.src=src;}
    if(!tick._save||now-tick._save>500){tick._save=now;try{sessionStorage.setItem("uqsz2:cat-pos",JSON.stringify({x,y,t:Date.now()}));}catch{}}
