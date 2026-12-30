@@ -39,8 +39,7 @@ export function mountAssistant(route){
    const acts=["idle","sit","lie","stretch","groom","observe","yawn","sleep"];
    const s=acts[Math.floor(Math.random()*acts.length)];
    const dur=8000+Math.random()*7000;
-   if(s==="observe"){const play=FRAMES.observe.length/fps.observe*1000;queued="grabbed";queuedDur=Math.max(2000,dur-play);setState(s,now,play);}
-   else{queued=null;setState(s,now,dur);}
+   queued=null;setState(s,now,dur); // 被抓只在長按拖曳，觀察後不接被抓、不進隨機
  };
  rest(performance.now());
  function tick(now){
