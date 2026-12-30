@@ -13,7 +13,8 @@ export function mountAssistant(route){
  Object.values(FRAMES).flat().forEach(s=>{const i=new Image();i.src=s;});
  const W=120,H=120,NAV=84;
  let x=Math.random()*Math.max(10,innerWidth-W-20), y=innerHeight-NAV-H-20;
- let tx=x,ty=y,dir=1,state="idle",frame=0,frameAcc=0,stateUntil=0,speed=0,last=performance.now(),drag=null;
+ let tx=x,ty=y,dir=1,state="idle",frame=0,frameAcc=0,stateUntil=0,speed=0,last=performance.now(),drag=null,queued=null,queuedDur=0;
+ const ONCE=new Set(["sit","lie","stretch","yawn","groom","observe","grabbed"]);
  const clamp=()=>{x=Math.max(0,Math.min(innerWidth-W,x));y=Math.max(56,Math.min(innerHeight-NAV-H,y));};
  const setState=(s,now,dur)=>{state=s;frame=0;frameAcc=0;stateUntil=now+dur;};
  const pickTarget=(now)=>{
@@ -24,13 +25,15 @@ export function mountAssistant(route){
    speed=run?210:85; setState(run?"run":"walk",now,1e9);
    if(Math.abs(tx-x)>4) dir=tx<x?-1:1;
  };
+ const fps={walk:11,run:9,idle:4,sit:3,lie:4,stretch:4,groom:4,observe:4,yawn:4,sleep:3,grabbed:6};
  const rest=(now)=>{
    const acts=["idle","sit","lie","stretch","groom","observe","yawn","sleep"];
    const s=acts[Math.floor(Math.random()*acts.length)];
-   setState(s,now,4800+Math.random()*4200);
+   const dur=8000+Math.random()*7000;
+   if(s==="observe"){const play=FRAMES.observe.length/fps.observe*1000;queued="grabbed";queuedDur=Math.max(2000,dur-play);setState(s,now,play);}
+   else{queued=null;setState(s,now,dur);}
  };
  rest(performance.now());
- const fps={walk:11,run:9,idle:4,sit:3,lie:4,stretch:4,groom:4,observe:4,yawn:4,sleep:3,grabbed:6};
  function tick(now){
    if(!document.body.contains(el)){raf=null;return;}
    let dt=Math.min(0.05,(now-last)/1000); last=now; // 統一時間管理，休眠回來不瞬移
@@ -39,12 +42,12 @@ export function mountAssistant(route){
        const dx=tx-x,dy=ty-y,dist=Math.hypot(dx,dy),step=speed*dt;
        if(dist<=step||dist<2){x=tx;y=ty;rest(now);}
        else{x+=dx/dist*step;y+=dy/dist*step;if(Math.abs(dx)>4)dir=dx<0?-1:1;}
-     } else if(now>=stateUntil){ Math.random()<0.75?pickTarget(now):rest(now); }
+     } else if(now>=stateUntil){ if(queued){const q=queued;queued=null;setState(q,now,queuedDur);} else Math.random()<0.75?pickTarget(now):rest(now); }
    }
    const eff=drag?"grabbed":state;
    frameAcc+=dt*fps[eff];
    const frames=FRAMES[eff];
-   while(frameAcc>=1){frameAcc--;frame=(frame+1)%frames.length;}
+   while(frameAcc>=1){frameAcc--;frame=(ONCE.has(eff)&&!drag)?Math.min(frame+1,frames.length-1):(frame+1)%frames.length;}
    clamp();
    el.style.left="0px";el.style.top="0px";el.style.right="auto";el.style.bottom="auto";el.style.transition="none";
    el.style.transform=`translate3d(${x}px,${y}px,0)`;
