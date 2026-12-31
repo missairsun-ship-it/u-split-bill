@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小橘貓動畫測試頁</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;background:#fff8ec;color:#3a2c1c;padding:16px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:#8a7355;font-size:13px;margin-bottom:12px;line-height:1.6}
+  .stage{background:repeating-conic-gradient(#fff 0 25%,#fdf1dc 0 50%) 0 0/24px 24px;border:2px solid #f0d9ae;border-radius:16px;min-height:300px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative}
+  .stage img{width:min(240px,70vw);height:auto;display:block;user-select:none;-webkit-user-drag:none}
+  .stage .missing{padding:60px 16px;color:#b00;font-weight:700}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #e3b96e;background:#fff;font-size:15px;cursor:pointer}
+  button.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
+  button:disabled{opacity:.45}
+  .panel{background:#fff;border:1.5px solid #f0d9ae;border-radius:14px;padding:12px 14px;margin:12px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-variant-numeric:tabular-nums}
+  .grid div{background:#fff8ec;border-radius:10px;padding:8px}
+  .grid b{display:block;font-size:20px}
+  .grid span{font-size:12px;color:#8a7355}
+  label{font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  input[type=range]{flex:1;min-width:140px;min-height:44px}
+  progress{width:100%;height:18px}
+  #log{white-space:pre-wrap;font-size:13px;line-height:1.7;background:#2b2118;color:#ffe9c4;border-radius:12px;padding:12px;min-height:60px}
+  .note{font-size:12px;color:#8a7355;line-height:1.7}
+</style>
+</head>
+<body>
+<h1>🐱 小橘貓動畫測試頁</h1>
+<div class="sub">獨立測試頁，不影響正式記帳 App。素材直接讀取 <code>widgets/assistant.js</code> 的 FRAMES，沒有複製或修改素材。FPS 與影格間隔都是即時真實測量。</div>
+
+<div class="stage" id="stage"><div class="missing" id="loading">載入影格中…</div><img id="cat" alt="小橘貓" hidden></div>
+
+<div class="row" id="actions"></div>
+
+<div class="row">
+  <button id="playBtn">⏸ 暫停</button>
+  <button id="replayBtn">↺ 重播</button>
+  <button id="flipBtn">⇄ 左右翻轉</button>
+  <button id="test60Btn">▶ 開始 60 秒連播測試</button>
+</div>
+
+<div class="panel">
+  <label>速度 <input type="range" id="speed" min="0.25" max="2" step="0.05" value="1"> <b id="speedVal">1.00×</b></label>
+  <label style="margin-top:6px"><input type="checkbox" id="loop" checked style="width:22px;height:22px"> 循環播放（正式 App 中坐下/趴下等過渡動作只播一次停住；取消勾選可看正式行為）</label>
+</div>
+
+<div class="panel">
+  <div class="grid">
+    <div><b id="fps">–</b><span>即時 FPS（rAF）</span></div>
+    <div><b id="frameMs">–</b><span>影格更新間隔 ms（實測）</span></div>
+    <div><b id="targetMs">–</b><span>目標間隔 ms</span></div>
+    <div><b id="curFrame">–</b><span>目前影格</span></div>
+    <div><b id="dropped">0</b><span>掉幀次數（rAF &gt;34ms）</span></div>
+    <div><b id="pauses">0</b><span>停頓次數（rAF &gt;100ms）</span></div>
+    <div><b id="elapsed">0.0s</b><span>本次連播時間</span></div>
+    <div><b id="worst">–</b><span>最長 rAF 間隔 ms</span></div>
+  </div>
+  <progress id="prog" max="60" value="0" style="margin-top:10px"></progress>
+</div>
+
+<div id="log">準備中…</div>
+<p class="note">說明：60 秒測試會依序輪播全部動作（每種約 5–6 秒），結束自動出報告。掉幀＝畫面刷新間隔超過 34ms（約漏掉一幀）；停頓＝超過 100ms。請在手機與桌面各跑一次比較。此頁需透過 http(s) 開啟（GitHub Pages 或本機伺服器），直接開 file:// 會因瀏覽器限制讀不到 assistant.js。</p>
+
+<script>
+const ACTIONS=[
+ ["walk","走路",11],["idle","待機",4],["run","跑步",9],["sit","坐下",3],["lie","趴下",4],
+ ["sleep","睡覺",3],["stretch","伸懶腰",4],["groom","舔毛",4],["observe","觀察",4],
+ ["yawn","打哈欠",4],["grabbed","被抓起來",6]
+];
+const ONCE=new Set(["sit","lie","stretch","yawn","groom","observe","grabbed"]);
+let FRAMES={},cur="walk",frame=0,playing=true,speed=1,flip=1;
+let acc=0,last=performance.now(),lastFrameAt=performance.now();
+let fpsCount=0,fpsAt=performance.now(),dropped=0,pauses=0,worst=0,playStart=performance.now();
+let test60=null;
+const $=id=>document.getElementById(id),img=$("cat"),log=$("log");
+const say=t=>{log.textContent=t};
+
+async function load(){
+  try{
+    const txt=await (await fetch("widgets/assistant.js",{cache:"no-cache"})).text();
+    const m=txt.match(/const FRAMES = (\{[\s\S]*?\});/);
+    if(!m) throw new Error("assistant.js 裡找不到 FRAMES");
+    FRAMES=JSON.parse(m[1]);
+  }catch(e){
+    $("loading").textContent="載入失敗："+e.message+"（請用 http 開啟，不要用 file://）";
+    say("載入失敗："+e.message); return;
+  }
+  // 預載全部影格，量測才不含首次解圖
+  let total=0; const jobs=[];
+  for(const [k] of ACTIONS){ (FRAMES[k]||[]).forEach(s=>{total++;jobs.push(new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=s;}));}); }
+  await Promise.all(jobs);
+  $("loading").remove(); img.hidden=false;
+  buildButtons(); setAction("walk"); playStart=performance.now();
+  say("載入完成：共 "+total+" 格影格已預載。\n"+ACTIONS.map(([k,n])=>n+" "+((FRAMES[k]||[]).length||"缺少")+" 格").join("、"));
+  requestAnimationFrame(tick);
+}
+function buildButtons(){
+  const box=$("actions"); box.innerHTML="";
+  for(const [k,n] of ACTIONS){
+    const b=document.createElement("button");
+    const c=(FRAMES[k]||[]).length;
+    b.textContent=n+(c?"（"+c+"格）":"（缺少素材）");
+    b.disabled=!c; b.dataset.k=k;
+    b.onclick=()=>{stopTest60("已手動切換動作，60 秒測試中止。");setAction(k);};
+    box.appendChild(b);
+  }
+}
+function setAction(k){
+  cur=k; frame=0; acc=0; lastFrameAt=performance.now();
+  document.querySelectorAll("#actions button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+  const fps=ACTIONS.find(a=>a[0]===k)[2];
+  $("targetMs").textContent=Math.round(1000/fps/speed);
+  show();
+}
+function show(){
+  const f=FRAMES[cur]||[]; if(!f.length) return;
+  img.src=f[Math.min(frame,f.length-1)];
+  img.style.transform="scaleX("+flip+")";
+  $("curFrame").textContent=(frame+1)+" / "+f.length;
+}
+function tick(now){
+  const dtMs=now-last; last=now;
+  // 真實測量：rAF 間隔
+  if(dtMs>34) dropped++;
+  if(dtMs>100) pauses++;
+  if(dtMs>worst) worst=dtMs;
+  fpsCount++;
+  if(now-fpsAt>=500){ $("fps").textContent=(fpsCount*1000/(now-fpsAt)).toFixed(1); fpsCount=0; fpsAt=now; }
+  $("dropped").textContent=dropped; $("pauses").textContent=pauses;
+  $("worst").textContent=worst?worst.toFixed(0):"–";
+  const el=(now-playStart)/1000;
+  $("elapsed").textContent=el.toFixed(1)+"s";
+  $("prog").value=Math.min(60,el);
+
+  if(playing){
+    const fps=ACTIONS.find(a=>a[0]===cur)[2]*speed;
+    acc+=Math.min(dtMs,250)/1000*fps;
+    const f=FRAMES[cur]||[];
+    while(acc>=1 && f.length){
+      acc--;
+      const next=frame+1;
+      if(next>=f.length){
+        if($("loop").checked || !ONCE.has(cur)) frame=0; else frame=f.length-1;
+      } else frame=next;
+      $("frameMs").textContent=(now-lastFrameAt).toFixed(0);
+      lastFrameAt=now;
+      show();
+    }
+  }
+  if(test60) stepTest60(now);
+  requestAnimationFrame(tick);
+}
+function resetStats(){ dropped=0;pauses=0;worst=0;playStart=performance.now();fpsCount=0;fpsAt=performance.now(); }
+$("playBtn").onclick=()=>{playing=!playing;$("playBtn").textContent=playing?"⏸ 暫停":"▶ 播放";last=performance.now();};
+$("replayBtn").onclick=()=>{frame=0;acc=0;playing=true;$("playBtn").textContent="⏸ 暫停";resetStats();show();};
+$("flipBtn").onclick=()=>{flip*=-1;show();};
+$("speed").oninput=e=>{speed=+e.target.value;$("speedVal").textContent=speed.toFixed(2)+"×";setAction(cur);};
+
+// 60 秒連播：輪播全部有素材的動作
+$("test60Btn").onclick=()=>{
+  const list=ACTIONS.filter(([k])=>(FRAMES[k]||[]).length);
+  if(!list.length) return;
+  resetStats(); playing=true; $("playBtn").textContent="⏸ 暫停";
+  test60={list,idx:0,start:performance.now(),per:60000/list.length,intervals:[],lastRaf:performance.now()};
+  setAction(list[0][0]);
+  $("test60Btn").disabled=true;
+  say("60 秒連播測試進行中…輪播 "+list.length+" 種動作，請不要切換分頁（切走會被瀏覽器暫停，數據會失真）。");
+};
+function stepTest60(now){
+  const t=test60, el=now-t.start;
+  t.intervals.push(now-t.lastRaf); t.lastRaf=now;
+  const idx=Math.min(t.list.length-1,Math.floor(el/t.per));
+  if(idx!==t.idx){ t.idx=idx; setAction(t.list[idx][0]); }
+  if(el>=60000){
+    const iv=t.intervals.filter(v=>v>0&&v<1000).sort((a,b)=>a-b);
+    const avg=iv.reduce((a,b)=>a+b,0)/iv.length;
+    const p95=iv[Math.floor(iv.length*0.95)]||0;
+    say("✅ 60 秒連播完成\n"+
+      "平均 FPS："+(1000/avg).toFixed(1)+"\n"+
+      "rAF 間隔 平均 "+avg.toFixed(1)+"ms / p95 "+p95.toFixed(0)+"ms / 最長 "+worst.toFixed(0)+"ms\n"+
+      "掉幀（>34ms）："+dropped+" 次\n停頓（>100ms）："+pauses+" 次\n"+
+      "結論："+(pauses===0&&dropped<30?"流暢，沒有明顯停頓。":pauses>0?"有停頓，建議看最長間隔發生在哪個動作。":"偶有掉幀但無長停頓。"));
+    test60=null; $("test60Btn").disabled=false;
+  }
+}
+function stopTest60(msg){ if(test60){test60=null;$("test60Btn").disabled=false;say(msg);} }
+load();
+</script>
+</body>
+</html>
