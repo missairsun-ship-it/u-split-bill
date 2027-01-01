@@ -1,7 +1,7 @@
 // u起分帳 — 小橘貓虛擬寵物：自由活動、走路/跑步、隨機閒置動作、點擊說話
 import { CAT_BREED } from "./cats/orange.js";
 const FRAMES = CAT_BREED.frames;
-const SAY = {walk:["散步散步～","去那邊看看"],run:["衝呀！","追我呀"],idle:["喵～","今天記帳了嗎？"],sit:["坐一下","呼嚕呼嚕"],lie:["趴一下","休息一下"],stretch:["伸懶腰～","精神來了"],groom:["洗臉臉","乾乾淨淨"],observe:["那是什麼？","左看右看"],yawn:["哈～～有點睏","記完再睡"],sleep:["呼～睡著了","Zzz…"],grabbed:["放我下來啦","喵嗚～"]};
+const SAY = {walk:["散步散步～","去那邊看看"],run:["衝呀！","追我呀"],idle:["喵～","今天記帳了嗎？"],sit:["坐一下","呼嚕呼嚕"],lie:["趴一下","休息一下"],stretch:["伸懶腰～","精神來了"],groom:["洗臉臉","乾乾淨淨"],observe:["那是什麼？","左看右看"],yawn:["哈～～有點睏","記完再睡"],sleep:["呼～睡著了","Zzz…"],butt:["拍屁屁～","尾巴翹起來了"],belly:["摸肚肚～","肚子軟軟的"],grabbed:["放我下來啦","喵嗚～"]};
 let raf=null;
 let mountedTripId=null; // 單例：重畫/換頁不重建貓，避免座標隨機重設瞬移
 export function mountAssistant(route){
@@ -24,7 +24,7 @@ export function mountAssistant(route){
  try{const saved=JSON.parse(sessionStorage.getItem("uqsz2:cat-pos")||"null");if(saved&&Date.now()-saved.t<3600000){x=saved.x;y=saved.y;}}catch{} // 重載/更新後回原位，不隨機瞬移
  el.style.left="0px";el.style.top="0px";el.style.right="auto";el.style.bottom="auto";el.style.transform=`translate3d(${x}px,${y}px,0)`;
  let tx=x,ty=y,dir=1,state="idle",frame=0,frameAcc=0,frameDir=1,sway=0,stateUntil=0,speed=0,last=performance.now(),drag=null,queued=null,queuedDur=0;
- const FRAME_MS={idle:Array(5).fill(1000/7.5),sit:[160,140,200,250,1270,1270],lie:Array(11).fill(250),stretch:Array(12).fill(250),groom:Array(11).fill(1000/7.5),observe:Array(12).fill(250),yawn:[...Array(9).fill(250),750],sleep:[120,120,120,120,160,160,160,160,900,900]};
+ const FRAME_MS={idle:Array(5).fill(1000/7.5),sit:[160,140,200,250,1270,1270],lie:Array(11).fill(250),stretch:Array(12).fill(250),groom:Array(11).fill(1000/7.5),observe:Array(12).fill(250),yawn:[...Array(9).fill(250),750],sleep:[120,120,120,120,160,160,160,160,900,900],butt:Array(12).fill(250),belly:Array(12).fill(250)};
  const buildSeq=(ms)=>{const seq=ms.map((m,i)=>({i,ms:m}));const rev=ms.slice(0,-1).map((m,i)=>({i,ms:m})).reverse();let fill=8000-seq.reduce((t,a)=>t+a.ms,0)-rev.reduce((t,a)=>t+a.ms,0);const prev=ms.length-2,last=ms.length-1,pair=ms[prev]+ms[last];
    while(fill>=pair){seq.push({i:prev,ms:ms[prev]},{i:last,ms:ms[last]});fill-=pair;}
    if(fill>0){if(fill<=ms[last])seq[seq.length-1].ms+=fill;else seq.push({i:prev,ms:fill-ms[last]},{i:last,ms:ms[last]});}
@@ -53,9 +53,9 @@ export function mountAssistant(route){
    speed=run?210:85; setState(run?"run":"walk",now,1e9);
    if(Math.abs(tx-x)>4) dir=tx<x?-1:1;
  };
- const fps={walk:11,run:9,idle:7.5,sit:3,lie:4,stretch:4,groom:7.5,observe:4,yawn:4,sleep:1.5,grabbed:6};
+ const fps={walk:11,run:9,idle:7.5,sit:3,lie:4,stretch:4,groom:7.5,observe:4,yawn:4,sleep:1.5,butt:4,belly:4,grabbed:6};
  const rest=(now)=>{
-   const acts=["idle","sit","lie","stretch","groom","observe","yawn","sleep"];
+   const acts=["idle","sit","lie","stretch","groom","observe","yawn","sleep","butt","belly"];
    const s=acts[Math.floor(Math.random()*acts.length)];
    const dur=8000; // 停留動作全8秒，走路/跑步不變
    if(s==="observe"){queued="sit";queuedDur=dur;setState(s,now,8000);} // 觀察8秒後接坐下8秒；被抓只在長按拖曳
