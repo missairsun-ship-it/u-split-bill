@@ -30,7 +30,7 @@
 </head>
 <body>
 <h1>🐱 小橘貓動畫測試頁</h1>
-<div class="sub">獨立測試頁，不影響正式記帳 App。素材直接讀取 <code>widgets/assistant.js</code> 的 FRAMES，沒有複製或修改素材。FPS 與影格間隔都是即時真實測量。</div>
+<div class="sub">獨立測試頁，不影響正式記帳 App。素材直接讀取 <code>widgets/cats/orange.js</code> 的橘貓素材包，沒有複製或修改素材。FPS 與影格間隔都是即時真實測量。</div>
 
 <div class="stage" id="stage"><div class="missing" id="loading">載入影格中…</div><img id="cat" alt="小橘貓" hidden></div>
 
@@ -63,7 +63,7 @@
 </div>
 
 <div id="log">準備中…</div>
-<p class="note">說明：60 秒測試會依序輪播全部動作（每種約 5–6 秒），結束自動出報告。掉幀＝畫面刷新間隔超過 34ms（約漏掉一幀）；停頓＝超過 100ms。請在手機與桌面各跑一次比較。此頁需透過 http(s) 開啟（GitHub Pages 或本機伺服器），直接開 file:// 會因瀏覽器限制讀不到 assistant.js。</p>
+<p class="note">說明：60 秒測試會依序輪播全部動作（每種約 5–6 秒），結束自動出報告。掉幀＝畫面刷新間隔超過 34ms（約漏掉一幀）；停頓＝超過 100ms。請在手機與桌面各跑一次比較。此頁需透過 http(s) 開啟（GitHub Pages 或本機伺服器），直接開 file:// 會因瀏覽器限制讀不到橘貓素材包。</p>
 
 <script>
 const ACTIONS=[
@@ -81,10 +81,10 @@ const say=t=>{log.textContent=t};
 
 async function load(){
   try{
-    const txt=await (await fetch("widgets/assistant.js",{cache:"no-cache"})).text();
-    const m=txt.match(/const FRAMES = (\{[\s\S]*?\});/);
-    if(!m) throw new Error("assistant.js 裡找不到 FRAMES");
-    FRAMES=JSON.parse(m[1]);
+    const txt=await (await fetch("widgets/cats/orange.js",{cache:"no-cache"})).text();
+    const m=txt.match(/export const CAT_BREED = (\{[\s\S]*\});\s*export const FRAMES/);
+    if(!m) throw new Error("orange.js 裡找不到 CAT_BREED");
+    FRAMES=JSON.parse(m[1]).frames;
   }catch(e){
     $("loading").textContent="載入失敗："+e.message+"（請用 http 開啟，不要用 file://）";
     say("載入失敗："+e.message); return;
