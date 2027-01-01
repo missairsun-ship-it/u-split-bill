@@ -1,7 +1,7 @@
 // u起分帳 — 小橘貓虛擬寵物：自由活動、走路/跑步、隨機閒置動作、點擊說話
 import { CAT_BREED } from "./cats/orange.js";
 const FRAMES = CAT_BREED.frames;
-const SAY = {walk:["散步散步～","去那邊看看"],run:["衝呀！","追我呀"],idle:["喵～","今天記帳了嗎？"],sit:["坐一下","呼嚕呼嚕"],lie:["趴一下","休息一下"],stretch:["伸懶腰～","精神來了"],groom:["洗臉臉","乾乾淨淨"],observe:["那是什麼？","左看右看"],yawn:["哈～～有點睏","記完再睡"],sleep:["呼～睡著了","Zzz…"],butt:["拍屁屁～","尾巴翹起來了"],belly:["摸肚肚～","肚子軟軟的"],grabbed:["放我下來啦","喵嗚～"]};
+const SAY = {walk:["散步散步～","去那邊看看"],run:["跑酷時間到了","衝啊"],idle:["喵～","今天記帳了嗎？"],sit:["坐一下","呼嚕呼嚕"],lie:["趴一下","休息一下"],stretch:["喵~嗚~~","爽~"],groom:["洗澡中請勿打擾","沒看過嗎"],observe:["那是什麼？","左看右看"],yawn:["哈～～有點睏","記完再睡"],sleep:["Zzz"],butt:["來呀！奴才來拍屁屁","舒服"],belly:["喵喵~癢","奴才喜歡我的小肚肚嗎？"],grabbed:["大膽奴才放我下來","喵嗚~"]};
 let raf=null;
 let mountedTripId=null; // 單例：重畫/換頁不重建貓，避免座標隨機重設瞬移
 export function mountAssistant(route){
@@ -104,10 +104,10 @@ export function mountAssistant(route){
    e.preventDefault(); img.setPointerCapture?.(e.pointerId);
    const rect=img.getBoundingClientRect(),top=(e.clientY-rect.top)/rect.height<0.45;
    const lines=SAY[state]||SAY.idle;
-   say(top?"呼嚕呼嚕，摸頭舒服":lines[Math.floor(Math.random()*lines.length)]);
+   say(top?["呼嚕呼嚕","舒服"][Math.floor(Math.random()*2)]:lines[Math.floor(Math.random()*lines.length)]);
    navigator.vibrate?.(10);
    drag={dx:e.clientX-x,dy:e.clientY-y,moved:false,grabbed:false,t:performance.now(),sx:e.clientX,sy:e.clientY,vx:0,lastX:e.clientX,lastT:performance.now(),
-     timer:setTimeout(()=>{if(drag){drag.grabbed=true;frame=0;frameAcc=0;frameDir=1;navigator.vibrate?.(15);say("放我下來啦",1800);}},1000)};
+     timer:setTimeout(()=>{if(drag){drag.grabbed=true;frame=0;frameAcc=0;frameDir=1;navigator.vibrate?.(15);say(SAY.grabbed[Math.floor(Math.random()*SAY.grabbed.length)],1800);}},1000)};
  });
  addEventListener("pointermove",e=>{
    if(!drag)return;
@@ -118,7 +118,7 @@ export function mountAssistant(route){
    if(!drag)return; clearTimeout(drag.timer);
    const wasGrabbed=drag.grabbed, dur=performance.now()-drag.t;
    drag=null;
-   if(wasGrabbed){say("放我下來啦",2000);rest(performance.now());}
+   if(wasGrabbed){say(SAY.grabbed[Math.floor(Math.random()*SAY.grabbed.length)],2000);rest(performance.now());}
    // 速點對話已在 pointerdown 立刻顯示，放開不重複、不等待
  };
  addEventListener("pointerup",endDrag);
