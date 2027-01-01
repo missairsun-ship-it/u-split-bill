@@ -29,7 +29,18 @@ export function mountAssistant(route){
    while(fill>=pair){seq.push({i:prev,ms:ms[prev]},{i:last,ms:ms[last]});fill-=pair;}
    if(fill>0){if(fill<=ms[last])seq[seq.length-1].ms+=fill;else seq.push({i:prev,ms:fill-ms[last]},{i:last,ms:ms[last]});}
    return seq.concat(rev);};
- const REST_SEQ=Object.fromEntries(Object.entries(FRAME_MS).map(([k,ms])=>[k,buildSeq(ms)]));
+ const buildGroomSeq=(ms)=>{const seq=[];let total=0;const push=(f)=>{seq.push({i:f-1,ms:ms[f-1]});total+=ms[f-1];};
+   for(let f=1;f<=11;f++)push(f); // 舔毛：正播1→11
+   for(let f=10;f>=4;f--)push(f); // 倒敘到圖4
+   for(let f=5;f<=7;f++)push(f); // 再正播到圖7
+   let cur=7,dir=-1;const finalCost=(c)=>{let s=0;for(let f=c-1;f>=2;f--)s+=ms[f-1];return s;};
+   while(true){let nxt=cur+dir;if(nxt<4){nxt=5;dir=1;}if(nxt>7){nxt=6;dir=-1;}
+     if(total+ms[nxt-1]+finalCost(nxt)>8000)break;
+     push(nxt);cur=nxt;if(cur===4)dir=1;if(cur===7)dir=-1;} // 圖4–7來回重複補齊
+   for(let f=cur-1;f>=2;f--)push(f); // 最後倒敘到圖2
+   const rem=8000-total;if(rem>0&&seq.length)seq[seq.length-1].ms+=rem;
+   return seq;};
+ const REST_SEQ=Object.fromEntries(Object.entries(FRAME_MS).map(([k,ms])=>[k,k==="groom"?buildGroomSeq(ms):buildSeq(ms)]));
  let seqIdx=0,seqAcc=0;
  const ONCE=new Set(["sit","lie"]);
  const clamp=()=>{x=Math.max(0,Math.min(viewW-W,x));y=Math.max(56,Math.min(viewH-NAV-H,y));};
