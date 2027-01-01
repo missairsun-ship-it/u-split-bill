@@ -24,11 +24,16 @@ export function mountAssistant(route){
  try{const saved=JSON.parse(sessionStorage.getItem("uqsz2:cat-pos")||"null");if(saved&&Date.now()-saved.t<3600000){x=saved.x;y=saved.y;}}catch{} // 重載/更新後回原位，不隨機瞬移
  el.style.left="0px";el.style.top="0px";el.style.right="auto";el.style.bottom="auto";el.style.transform=`translate3d(${x}px,${y}px,0)`;
  let tx=x,ty=y,dir=1,state="idle",frame=0,frameAcc=0,frameDir=1,sway=0,stateUntil=0,speed=0,last=performance.now(),drag=null,queued=null,queuedDur=0;
- const SLEEP_SEQ=[...Array(4)].map((_,i)=>({i,ms:120})).concat([...Array(4)].map((_,k)=>({i:4+k,ms:160})),Array.from({length:10},()=>[{i:8,ms:900},{i:9,ms:900}]).flat(),[{i:8,ms:900}],[...Array(4)].map((_,k)=>({i:7-k,ms:160})),[...Array(4)].map((_,k)=>({i:3-k,ms:120}))); // 睡覺新素材10格：站蹲1-4格120ms、趴蜷5-8格160ms、9-10迴環10次900ms、倒敘9→1（圖10不延長）
- const SLEEP_DUR=SLEEP_SEQ.reduce((t,s)=>t+s.ms,0); let sleepIdx=0,sleepAcc=0;
- const ONCE=new Set(["sit","lie"]); // 伸懶腰/觀察/打哈欠倒敘回圖2來回，舔毛循環回圖2，被抓循環+搖晃
+ const FRAME_MS={idle:Array(5).fill(1000/7.5),sit:[160,140,200,250,1270,1270],lie:Array(11).fill(250),stretch:Array(12).fill(250),groom:Array(11).fill(1000/7.5),observe:Array(12).fill(250),yawn:[...Array(9).fill(250),750],sleep:[120,120,120,120,160,160,160,160,900,900]};
+ const buildSeq=(ms)=>{const seq=ms.map((m,i)=>({i,ms:m}));const rev=ms.slice(0,-1).map((m,i)=>({i,ms:m})).reverse();let fill=8000-seq.reduce((t,a)=>t+a.ms,0)-rev.reduce((t,a)=>t+a.ms,0);const prev=ms.length-2,last=ms.length-1,pair=ms[prev]+ms[last];
+   while(fill>=pair){seq.push({i:prev,ms:ms[prev]},{i:last,ms:ms[last]});fill-=pair;}
+   if(fill>0){if(fill<=ms[last])seq[seq.length-1].ms+=fill;else seq.push({i:prev,ms:fill-ms[last]},{i:last,ms:ms[last]});}
+   return seq.concat(rev);};
+ const REST_SEQ=Object.fromEntries(Object.entries(FRAME_MS).map(([k,ms])=>[k,buildSeq(ms)]));
+ let seqIdx=0,seqAcc=0;
+ const ONCE=new Set(["sit","lie"]);
  const clamp=()=>{x=Math.max(0,Math.min(viewW-W,x));y=Math.max(56,Math.min(viewH-NAV-H,y));};
- const setState=(s,now,dur)=>{state=s;frame=0;frameAcc=0;frameDir=1;sleepIdx=0;sleepAcc=0;stateUntil=now+dur;};
+ const setState=(s,now,dur)=>{state=s;frame=0;frameAcc=0;frameDir=1;seqIdx=0;seqAcc=0;stateUntil=now+dur;};
  const pickTarget=(now)=>{
    tx=10+Math.random()*Math.max(10,viewW-W-20);
    ty=70+Math.random()*Math.max(10,viewH-NAV-H-90);
@@ -37,13 +42,13 @@ export function mountAssistant(route){
    speed=run?210:85; setState(run?"run":"walk",now,1e9);
    if(Math.abs(tx-x)>4) dir=tx<x?-1:1;
  };
- const fps={walk:11,run:9,idle:7,sit:3,lie:4,stretch:4,groom:7.5,observe:4,yawn:4,sleep:1.5,grabbed:6};
+ const fps={walk:11,run:9,idle:7.5,sit:3,lie:4,stretch:4,groom:7.5,observe:4,yawn:4,sleep:1.5,grabbed:6};
  const rest=(now)=>{
    const acts=["idle","sit","lie","stretch","groom","observe","yawn","sleep"];
    const s=acts[Math.floor(Math.random()*acts.length)];
-   const dur=8000+Math.random()*7000;
-   if(s==="observe"){queued="sit";queuedDur=dur;setState(s,now,31000/fps.observe);} // 觀察倒敘回圖2再正播一輪後接坐下 // 觀察播完馬上接坐下，再停留呼吸；被抓只在長按拖曳
-   else{queued=null;setState(s,now,s==="sleep"?SLEEP_DUR:dur);} // 睡覺播完整段（進睡+迴環10次+倒敘起來）才結束
+   const dur=8000; // 停留動作全8秒，走路/跑步不變
+   if(s==="observe"){queued="sit";queuedDur=dur;setState(s,now,8000);} // 觀察8秒後接坐下8秒；被抓只在長按拖曳
+   else{queued=null;setState(s,now,8000);} // 全部停留動作正播、最後兩張補齊、倒敘，總計8秒
  };
  rest(performance.now());
  function tick(now){
@@ -58,24 +63,13 @@ export function mountAssistant(route){
    }
    const eff=(drag&&drag.grabbed)?"grabbed":state;
    const frames=FRAMES[eff],lastF=frames.length-1;
-   if(eff==="sleep"){ // 區段速度：照 SLEEP_SEQ 每格停留時間推進
-     sleepAcc+=dt*1000;
-     while(sleepIdx<SLEEP_SEQ.length-1&&sleepAcc>=SLEEP_SEQ[sleepIdx].ms){sleepAcc-=SLEEP_SEQ[sleepIdx].ms;sleepIdx++;}
-     frame=SLEEP_SEQ[sleepIdx].i;
+   if(REST_SEQ[eff]&&eff===state&&!drag){
+     const seq=REST_SEQ[eff];seqAcc+=dt*1000;
+     while(seqIdx<seq.length-1&&seqAcc>=seq[seqIdx].ms){seqAcc-=seq[seqIdx].ms;seqIdx++;}
+     frame=seq[seqIdx].i;
    } else {
    frameAcc+=dt*fps[eff];
-   while(true){
-     const cost=(eff==="yawn"&&frame===lastF&&frameDir>0)?3:1; // 打哈欠圖10停留3倍再倒敘
-     if(frameAcc<cost)break;
-     frameAcc-=cost;
-     if(ONCE.has(eff))frame=Math.min(frame+1,lastF);
-     else if(eff==="groom")frame=frame>=lastF?1:frame+1; // 舔毛結束循環回圖2
-     else if(eff==="stretch"||eff==="observe"||eff==="yawn"){ // 結束倒敘回圖2再正播，端點不重複停留
-       if(frameDir>0){if(frame>=lastF){frameDir=-1;frame=lastF-1;}else frame++;}
-       else{if(frame<=1){frameDir=1;frame=2;}else frame--;}
-     }
-     else frame=(frame+1)%frames.length;
-   }
+   while(frameAcc>=1){frameAcc-=1;frame=(frame+1)%frames.length;}
    }
    clamp();
    el.style.left="0px";el.style.top="0px";el.style.right="auto";el.style.bottom="auto";el.style.transition="none";
